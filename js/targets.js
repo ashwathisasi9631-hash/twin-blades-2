@@ -11,6 +11,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.particles = [];
       this.popups = [];
       this.maxTargets = 5;
+      this.defaultHp = 1;
       this.nextId = 1;
       this.spawnTimer = 0;
 
@@ -169,8 +170,8 @@ window.TwinBlades = window.TwinBlades || {};
           x,
           y,
           radius,
-          hp: 2,
-          maxHp: 2,
+          hp: this.defaultHp,
+          maxHp: this.defaultHp,
           points: 100,
           color: "#f59e0b",
           pulsePhase: Math.random() * Math.PI * 2,

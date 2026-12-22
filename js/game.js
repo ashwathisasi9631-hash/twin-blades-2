@@ -4,12 +4,15 @@ window.TwinBlades = window.TwinBlades || {};
   "use strict";
 
   class Game {
-    constructor({ canvas, hud, fpsEl, scoreEl, overlay, startBtn, pauseBtn, controlsBtn, controlGuide, leftCdEl, rightCdEl }) {
+    constructor({ canvas, hud, fpsEl, scoreEl, levelEl, overlay, overlayTitle, overlaySubtitle, startBtn, pauseBtn, controlsBtn, controlGuide, leftCdEl, rightCdEl }) {
       this.canvas = canvas;
       this.hud = hud;
       this.fpsEl = fpsEl;
       this.scoreEl = scoreEl;
+      this.levelEl = levelEl;
       this.overlay = overlay;
+      this.overlayTitle = overlayTitle;
+      this.overlaySubtitle = overlaySubtitle;
       this.startBtn = startBtn;
       this.pauseBtn = pauseBtn;
       this.controlsBtn = controlsBtn;
@@ -46,6 +49,9 @@ window.TwinBlades = window.TwinBlades || {};
       this.targetManager = new ns.TargetManager(this.arena, this.obstacleManager);
       this.blades = new ns.TwinBladesController();
       this.score = 0;
+      this.step = 1;
+      this.stepKills = 0;
+      this.stepGoal = 5;
 
       this._bindUI();
     }
@@ -56,6 +62,8 @@ window.TwinBlades = window.TwinBlades || {};
           this.start();
         } else if (this.state === "paused") {
           this.resume();
+        } else if (this.state === "complete") {
+          this.restart();
         }
       });
 
@@ -79,7 +87,30 @@ window.TwinBlades = window.TwinBlades || {};
       if (this.controlGuide) {
         this.controlGuide.classList.toggle("hidden", !this.showControlGuide);
       }
+      this._updateLevelHUD();
       this.lastTime = performance.now();
+    }
+
+    restart() {
+      this.score = 0;
+      this.step = 1;
+      this.stepKills = 0;
+      this.stepGoal = 5;
+      this.targetManager.defaultHp = 1;
+      this.targetManager.targets = [];
+      this.targetManager.particles = [];
+      this.targetManager.popups = [];
+      if (this.scoreEl) this.scoreEl.textContent = "0";
+      if (this.overlayTitle) this.overlayTitle.textContent = "TWIN BLADES";
+      if (this.overlaySubtitle) this.overlaySubtitle.textContent = "2D HTML5 Canvas Action Project";
+      this.startBtn.textContent = "Start Game";
+      this.start();
+    }
+
+    _updateLevelHUD() {
+      if (this.levelEl) {
+        this.levelEl.textContent = `LVL 1 • STEP ${this.step} (${this.stepKills}/${this.stepGoal})`;
+      }
     }
 
     pause() {
@@ -139,8 +170,28 @@ window.TwinBlades = window.TwinBlades || {};
       this.targetManager.update(dt, this.player, this.blades, (points) => {
         this.score += points;
         if (this.scoreEl) this.scoreEl.textContent = String(this.score);
+        this._advanceLevelProgress();
       });
       this._updateCooldownHUD();
+    }
+
+    _advanceLevelProgress() {
+      this.stepKills += 1;
+      if (this.stepKills >= this.stepGoal) {
+        if (this.step === 1) {
+          this.step = 2;
+          this.stepKills = 0;
+          this.stepGoal = 8;
+          this.targetManager.defaultHp = 2;
+        } else {
+          this.state = "complete";
+          if (this.overlayTitle) this.overlayTitle.textContent = "LEVEL 1 COMPLETE!";
+          if (this.overlaySubtitle) this.overlaySubtitle.textContent = `Final Score: ${this.score}`;
+          this.startBtn.textContent = "Play Again";
+          this.overlay.classList.remove("hidden");
+        }
+      }
+      this._updateLevelHUD();
     }
 
     _updateCooldownHUD() {

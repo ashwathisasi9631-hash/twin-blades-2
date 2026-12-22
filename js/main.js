@@ -5,7 +5,10 @@ window.addEventListener("DOMContentLoaded", () => {
   const hud = document.getElementById("hud");
   const fpsEl = document.getElementById("hud-fps");
   const scoreEl = document.getElementById("hud-score");
+  const levelEl = document.getElementById("hud-level");
   const overlay = document.getElementById("overlay");
+  const overlayTitle = overlay.querySelector(".title");
+  const overlaySubtitle = overlay.querySelector(".subtitle");
   const startBtn = document.getElementById("start-btn");
   const pauseBtn = document.getElementById("pause-btn");
   const controlsBtn = document.getElementById("controls-btn");
@@ -18,7 +21,10 @@ window.addEventListener("DOMContentLoaded", () => {
     hud,
     fpsEl,
     scoreEl,
+    levelEl,
     overlay,
+    overlayTitle,
+    overlaySubtitle,
     startBtn,
     pauseBtn,
     controlsBtn,
