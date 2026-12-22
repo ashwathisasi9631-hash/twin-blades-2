@@ -4,13 +4,16 @@ window.TwinBlades = window.TwinBlades || {};
   "use strict";
 
   class Game {
-    constructor({ canvas, hud, fpsEl, overlay, startBtn, pauseBtn }) {
+    constructor({ canvas, hud, fpsEl, overlay, startBtn, pauseBtn, controlsBtn, controlGuide }) {
       this.canvas = canvas;
       this.hud = hud;
       this.fpsEl = fpsEl;
       this.overlay = overlay;
       this.startBtn = startBtn;
       this.pauseBtn = pauseBtn;
+      this.controlsBtn = controlsBtn;
+      this.controlGuide = controlGuide;
+      this.showControlGuide = true;
 
       this.state = "menu"; // "menu" | "playing" | "paused"
       this.lastTime = 0;
@@ -18,7 +21,11 @@ window.TwinBlades = window.TwinBlades || {};
       this.frameCount = 0;
 
       this.renderer = new ns.Renderer(canvas);
-      this.input = new ns.InputHandler(canvas, () => this.togglePause());
+      this.input = new ns.InputHandler(
+        canvas,
+        () => this.togglePause(),
+        () => this.toggleControlGuide()
+      );
 
       const margin = 40;
       this.arena = {
@@ -47,12 +54,25 @@ window.TwinBlades = window.TwinBlades || {};
       });
 
       this.pauseBtn.addEventListener("click", () => this.togglePause());
+      if (this.controlsBtn) {
+        this.controlsBtn.addEventListener("click", () => this.toggleControlGuide());
+      }
+    }
+
+    toggleControlGuide() {
+      this.showControlGuide = !this.showControlGuide;
+      if (this.controlGuide && this.state === "playing") {
+        this.controlGuide.classList.toggle("hidden", !this.showControlGuide);
+      }
     }
 
     start() {
       this.state = "playing";
       this.overlay.classList.add("hidden");
       this.hud.classList.remove("hidden");
+      if (this.controlGuide) {
+        this.controlGuide.classList.toggle("hidden", !this.showControlGuide);
+      }
       this.lastTime = performance.now();
     }
 

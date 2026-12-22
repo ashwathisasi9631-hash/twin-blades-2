@@ -27,8 +27,18 @@
         </div>
         <div class="hud-right">
           <span id="hud-fps" class="hud-stat">60 FPS</span>
+          <button id="controls-btn" class="hud-btn" type="button" title="Toggle Control Guide (H)">Controls</button>
           <button id="pause-btn" class="hud-btn" type="button">Pause</button>
         </div>
+      </div>
+
+      <div id="control-guide" class="control-guide hidden">
+        <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+        <span><kbd>J</kbd> / <kbd>LMB</kbd> Left Blade</span>
+        <span><kbd>K</kbd> / <kbd>RMB</kbd> Right Blade</span>
+        <span><kbd>J</kbd>+<kbd>K</kbd> Twin Slash</span>
+        <span><kbd>Esc</kbd> / <kbd>P</kbd> Pause</span>
+        <span><kbd>H</kbd> Hide</span>
       </div>
 
       <div id="overlay" class="overlay">

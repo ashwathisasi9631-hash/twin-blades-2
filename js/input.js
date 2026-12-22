@@ -4,9 +4,10 @@ window.TwinBlades = window.TwinBlades || {};
   "use strict";
 
   class InputHandler {
-    constructor(canvas, onPauseToggle) {
+    constructor(canvas, onPauseToggle, onControlsToggle) {
       this.canvas = canvas;
       this.onPauseToggle = onPauseToggle;
+      this.onControlsToggle = onControlsToggle;
       this.keys = new Set();
       this.mouse = { x: canvas.width / 2, y: canvas.height / 2 };
       this.mouseButtons = { left: false, right: false };
@@ -19,6 +20,11 @@ window.TwinBlades = window.TwinBlades || {};
         if ((key === "escape" || key === "p") && !e.repeat) {
           if (typeof this.onPauseToggle === "function") {
             this.onPauseToggle();
+          }
+        }
+        if (key === "h" && !e.repeat) {
+          if (typeof this.onControlsToggle === "function") {
+            this.onControlsToggle();
           }
         }
         this.keys.add(key);

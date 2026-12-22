@@ -7,6 +7,8 @@ window.addEventListener("DOMContentLoaded", () => {
   const overlay = document.getElementById("overlay");
   const startBtn = document.getElementById("start-btn");
   const pauseBtn = document.getElementById("pause-btn");
+  const controlsBtn = document.getElementById("controls-btn");
+  const controlGuide = document.getElementById("control-guide");
 
   const game = new window.TwinBlades.Game({
     canvas,
@@ -15,6 +17,8 @@ window.addEventListener("DOMContentLoaded", () => {
     overlay,
     startBtn,
     pauseBtn,
+    controlsBtn,
+    controlGuide,
   });
 
   game.run();
