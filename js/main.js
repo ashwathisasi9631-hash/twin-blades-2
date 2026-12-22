@@ -6,6 +6,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const fpsEl = document.getElementById("hud-fps");
   const scoreEl = document.getElementById("hud-score");
   const levelEl = document.getElementById("hud-level");
+  const hpFillEl = document.getElementById("hud-hp-fill");
   const overlay = document.getElementById("overlay");
   const overlayTitle = overlay.querySelector(".title");
   const overlaySubtitle = overlay.querySelector(".subtitle");
@@ -22,6 +23,7 @@ window.addEventListener("DOMContentLoaded", () => {
     fpsEl,
     scoreEl,
     levelEl,
+    hpFillEl,
     overlay,
     overlayTitle,
     overlaySubtitle,

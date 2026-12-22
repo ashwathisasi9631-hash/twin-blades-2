@@ -141,6 +141,47 @@ window.TwinBlades = window.TwinBlades || {};
       }
     }
 
+    drawHazards(hazardManager) {
+      const ctx = this.ctx;
+      for (const h of hazardManager.hazards) {
+        // Subtle patrol track line
+        ctx.save();
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.14)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(h.minX, h.minY);
+        ctx.lineTo(h.maxX, h.maxY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Spinning hazard core
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.rotate(hazardManager.spinAngle);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, h.radius + 5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(244, 63, 94, 0.18)";
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.lineTo(Math.cos(a) * (h.radius + 2), Math.sin(a) * (h.radius + 2));
+          ctx.lineTo(Math.cos(a + Math.PI / 4) * (h.radius * 0.55), Math.sin(a + Math.PI / 4) * (h.radius * 0.55));
+        }
+        ctx.closePath();
+        ctx.fillStyle = "#f43f5e";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#ffe4e6";
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
     drawPlayer(player) {
       const ctx = this.ctx;
 

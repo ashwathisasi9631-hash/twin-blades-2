@@ -4,12 +4,13 @@ window.TwinBlades = window.TwinBlades || {};
   "use strict";
 
   class Game {
-    constructor({ canvas, hud, fpsEl, scoreEl, levelEl, overlay, overlayTitle, overlaySubtitle, startBtn, pauseBtn, controlsBtn, controlGuide, leftCdEl, rightCdEl }) {
+    constructor({ canvas, hud, fpsEl, scoreEl, levelEl, hpFillEl, overlay, overlayTitle, overlaySubtitle, startBtn, pauseBtn, controlsBtn, controlGuide, leftCdEl, rightCdEl }) {
       this.canvas = canvas;
       this.hud = hud;
       this.fpsEl = fpsEl;
       this.scoreEl = scoreEl;
       this.levelEl = levelEl;
+      this.hpFillEl = hpFillEl;
       this.overlay = overlay;
       this.overlayTitle = overlayTitle;
       this.overlaySubtitle = overlaySubtitle;
@@ -46,9 +47,13 @@ window.TwinBlades = window.TwinBlades || {};
         this.arena.y + this.arena.height / 2
       );
       this.obstacleManager = new ns.ObstacleManager(this.arena);
+      this.hazardManager = new ns.HazardManager(this.arena);
       this.targetManager = new ns.TargetManager(this.arena, this.obstacleManager);
       this.blades = new ns.TwinBladesController();
       this.score = 0;
+      this.hp = 100;
+      this.maxHp = 100;
+      this.iFrames = 0;
       this.step = 1;
       this.stepKills = 0;
       this.stepGoal = 5;
@@ -105,6 +110,10 @@ window.TwinBlades = window.TwinBlades || {};
       this.player.vx = 0;
       this.player.vy = 0;
       this.player.trail = [];
+      this.hp = this.maxHp;
+      this.iFrames = 0;
+      this.hazardManager.reset();
+      if (this.hpFillEl) this.hpFillEl.style.width = "100%";
       if (this.scoreEl) this.scoreEl.textContent = "0";
       if (this.overlayTitle) this.overlayTitle.textContent = "TWIN BLADES";
       if (this.overlaySubtitle) this.overlaySubtitle.textContent = "2D HTML5 Canvas Action Project";
@@ -169,15 +178,36 @@ window.TwinBlades = window.TwinBlades || {};
     }
 
     update(dt) {
+      if (this.iFrames > 0) {
+        this.iFrames = Math.max(0, this.iFrames - dt);
+      }
+
       this.player.update(dt, this.input, this.arena);
       this.obstacleManager.resolveCircleCollision(this.player);
       this.blades.update(dt, this.player, this.input);
+      this.hazardManager.update(dt, this.player, (damage) => this._onPlayerHit(damage));
       this.targetManager.update(dt, this.player, this.blades, (points) => {
         this.score += points;
         if (this.scoreEl) this.scoreEl.textContent = String(this.score);
         this._advanceLevelProgress();
       });
       this._updateCooldownHUD();
+    }
+
+    _onPlayerHit(damage) {
+      if (this.iFrames > 0 || this.state !== "playing") return;
+      this.hp = Math.max(0, this.hp - damage);
+      this.iFrames = 1.0;
+      if (this.hpFillEl) {
+        this.hpFillEl.style.width = `${Math.round((this.hp / this.maxHp) * 100)}%`;
+      }
+      if (this.hp <= 0) {
+        this.state = "complete";
+        if (this.overlayTitle) this.overlayTitle.textContent = "GAME OVER";
+        if (this.overlaySubtitle) this.overlaySubtitle.textContent = `Final Score: ${this.score}`;
+        this.startBtn.textContent = "Play Again";
+        this.overlay.classList.remove("hidden");
+      }
     }
 
     _advanceLevelProgress() {
@@ -215,6 +245,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.renderer.drawGrid(48);
       this.renderer.drawArena(this.arena);
       this.renderer.drawObstacles(this.obstacleManager.obstacles);
+      this.renderer.drawHazards(this.hazardManager);
       this.renderer.drawTargets(this.targetManager);
       this.renderer.drawPlayer(this.player);
       this.renderer.drawTwinBlades(this.player, this.blades);
