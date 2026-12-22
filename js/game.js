@@ -48,6 +48,7 @@ window.TwinBlades = window.TwinBlades || {};
       );
       this.obstacleManager = new ns.ObstacleManager(this.arena);
       this.hazardManager = new ns.HazardManager(this.arena);
+      this.hazardManager.setSpeedMultiplier(0.75);
       this.targetManager = new ns.TargetManager(this.arena, this.obstacleManager);
       this.blades = new ns.TwinBladesController();
       this.score = 0;
@@ -116,7 +117,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.player.trail = [];
       this.hp = this.maxHp;
       this.iFrames = 0;
-      this.hazardManager.setSpeedMultiplier(1);
+      this.hazardManager.setSpeedMultiplier(0.75);
       this.hazardManager.reset();
       if (this.hpFillEl) this.hpFillEl.style.width = "100%";
       if (this.scoreEl) this.scoreEl.textContent = "0";
@@ -137,6 +138,10 @@ window.TwinBlades = window.TwinBlades || {};
       this.targetManager.popups = [];
       this.hazardManager.setSpeedMultiplier(1.45);
       this.hazardManager.reset();
+      this.hp = Math.min(this.maxHp, this.hp + 20);
+      if (this.hpFillEl) {
+        this.hpFillEl.style.width = `${Math.round((this.hp / this.maxHp) * 100)}%`;
+      }
       this.start();
     }
 
@@ -241,6 +246,7 @@ window.TwinBlades = window.TwinBlades || {};
           this.stepKills = 0;
           this.stepGoal = 8;
           this.targetManager.defaultHp = 2;
+          this.hazardManager.setSpeedMultiplier(1.0);
         } else if (this.level === 1 && this.step === 2) {
           this.state = "level_complete";
           if (this.overlayTitle) this.overlayTitle.textContent = "LEVEL 1 COMPLETE!";
