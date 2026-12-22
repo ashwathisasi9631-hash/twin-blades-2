@@ -61,6 +61,11 @@ window.TwinBlades = window.TwinBlades || {};
       this.canvas.addEventListener("mousedown", this._onMouseDown);
       window.addEventListener("mouseup", this._onMouseUp);
       this.canvas.addEventListener("contextmenu", this._onContextMenu);
+      window.addEventListener("blur", () => {
+        this.keys.clear();
+        this.mouseButtons.left = false;
+        this.mouseButtons.right = false;
+      });
     }
 
     isLeftAttackPressed() {
