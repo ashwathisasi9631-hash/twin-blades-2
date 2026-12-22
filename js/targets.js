@@ -33,7 +33,11 @@ window.TwinBlades = window.TwinBlades || {};
       // Maintain target count
       this.spawnTimer -= dt;
       if (this.targets.length < this.maxTargets && this.spawnTimer <= 0) {
-        this._spawnTarget(player);
+        if (this.defaultHp >= 2 && !this.targets.some((t) => t.dualPairId)) {
+          this._spawnDualPair(player);
+        } else {
+          this._spawnTarget(player);
+        }
         this.spawnTimer = 0.65;
       }
 
@@ -44,14 +48,14 @@ window.TwinBlades = window.TwinBlades || {};
         if (t.hitFlash > 0) t.hitFlash = Math.max(0, t.hitFlash - dt);
 
         if (leftSlashing && !this._leftHitIds.has(t.id)) {
-          if (this._isHitByBlade(t, player, blades.left)) {
+          if ((!t.requiredBlade || t.requiredBlade === "left") && this._isHitByBlade(t, player, blades.left)) {
             this._leftHitIds.add(t.id);
             this._damageTarget(t, 1, blades.left.color);
           }
         }
 
         if (rightSlashing && !this._rightHitIds.has(t.id)) {
-          if (this._isHitByBlade(t, player, blades.right)) {
+          if ((!t.requiredBlade || t.requiredBlade === "right") && this._isHitByBlade(t, player, blades.right)) {
             this._rightHitIds.add(t.id);
             this._damageTarget(t, 1, blades.right.color);
           }
@@ -59,7 +63,8 @@ window.TwinBlades = window.TwinBlades || {};
 
         if (t.hp <= 0) {
           const bonus = blades.isSimultaneousSlash() ? 2 : 1;
-          const points = t.points * bonus;
+          const basePoints = t.dualPairId ? 150 : t.points;
+          const points = basePoints * bonus;
           this._spawnDestructionEffect(t, points);
           this.targets.splice(i, 1);
           if (typeof onScore === "function") onScore(points);
@@ -179,6 +184,53 @@ window.TwinBlades = window.TwinBlades || {};
         });
         return;
       }
+    }
+
+    _spawnDualPair(player) {
+      const pairId = this.nextId++;
+      const radius = 18;
+      const cx = this.arena.x + this.arena.width / 2;
+      const cy = this.arena.y + this.arena.height / 2;
+      const offset = 64;
+
+      const leftPos = { x: Math.max(this.arena.x + 60, cx - offset), y: cy };
+      const rightPos = { x: Math.min(this.arena.x + this.arena.width - 60, cx + offset), y: cy };
+
+      if (Math.hypot(player.x - cx, player.y - cy) < 90) {
+        leftPos.y = this.arena.y + 130;
+        rightPos.y = this.arena.y + 130;
+      }
+
+      this.targets.push(
+        {
+          id: this.nextId++,
+          dualPairId: pairId,
+          requiredBlade: "left",
+          x: leftPos.x,
+          y: leftPos.y,
+          radius,
+          hp: 1,
+          maxHp: 1,
+          points: 150,
+          color: "#38bdf8",
+          pulsePhase: 0,
+          hitFlash: 0,
+        },
+        {
+          id: this.nextId++,
+          dualPairId: pairId,
+          requiredBlade: "right",
+          x: rightPos.x,
+          y: rightPos.y,
+          radius,
+          hp: 1,
+          maxHp: 1,
+          points: 150,
+          color: "#f43f5e",
+          pulsePhase: Math.PI,
+          hitFlash: 0,
+        }
+      );
     }
   }
 

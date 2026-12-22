@@ -79,6 +79,28 @@ window.TwinBlades = window.TwinBlades || {};
     drawTargets(targetManager) {
       const ctx = this.ctx;
 
+      // Draw energy tether between linked dual targets
+      const pairs = new Map();
+      for (const t of targetManager.targets) {
+        if (t.dualPairId) {
+          if (!pairs.has(t.dualPairId)) pairs.set(t.dualPairId, []);
+          pairs.get(t.dualPairId).push(t);
+        }
+      }
+      for (const pair of pairs.values()) {
+        if (pair.length === 2) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(pair[0].x, pair[0].y);
+          ctx.lineTo(pair[1].x, pair[1].y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       // Draw targets
       for (const t of targetManager.targets) {
         const pulse = 1 + Math.sin(t.pulsePhase) * 0.08;
