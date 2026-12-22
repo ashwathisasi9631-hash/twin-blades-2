@@ -41,6 +41,7 @@ window.TwinBlades = window.TwinBlades || {};
         this.arena.x + this.arena.width / 2,
         this.arena.y + this.arena.height / 2
       );
+      this.obstacleManager = new ns.ObstacleManager(this.arena);
       this.blades = new ns.TwinBladesController();
 
       this._bindUI();
@@ -130,6 +131,7 @@ window.TwinBlades = window.TwinBlades || {};
 
     update(dt) {
       this.player.update(dt, this.input, this.arena);
+      this.obstacleManager.resolveCircleCollision(this.player);
       this.blades.update(dt, this.player, this.input);
       this._updateCooldownHUD();
     }
@@ -149,6 +151,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.renderer.clear();
       this.renderer.drawGrid(48);
       this.renderer.drawArena(this.arena);
+      this.renderer.drawObstacles(this.obstacleManager.obstacles);
       this.renderer.drawPlayer(this.player);
       this.renderer.drawTwinBlades(this.player, this.blades);
     }

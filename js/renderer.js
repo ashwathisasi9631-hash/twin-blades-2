@@ -49,6 +49,33 @@ window.TwinBlades = window.TwinBlades || {};
       ctx.restore();
     }
 
+    drawObstacles(obstacles) {
+      const ctx = this.ctx;
+      for (const obs of obstacles) {
+        ctx.save();
+
+        // Subtle shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.fillRect(obs.x + 4, obs.y + 4, obs.width, obs.height);
+
+        // Main body
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+
+        // Inner bevel highlight
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(obs.x + 3, obs.y + 3, obs.width - 6, obs.height - 6);
+
+        // Outer border
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+
+        ctx.restore();
+      }
+    }
+
     drawPlayer(player) {
       const ctx = this.ctx;
 
