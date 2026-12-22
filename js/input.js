@@ -9,6 +9,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.onPauseToggle = onPauseToggle;
       this.keys = new Set();
       this.mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+      this.mouseButtons = { left: false, right: false };
 
       this._onKeyDown = (e) => {
         const key = e.key.toLowerCase();
@@ -36,9 +37,32 @@ window.TwinBlades = window.TwinBlades || {};
         this.mouse.y = (e.clientY - rect.top) * scaleY;
       };
 
+      this._onMouseDown = (e) => {
+        if (e.button === 0) this.mouseButtons.left = true;
+        if (e.button === 2) this.mouseButtons.right = true;
+      };
+
+      this._onMouseUp = (e) => {
+        if (e.button === 0) this.mouseButtons.left = false;
+        if (e.button === 2) this.mouseButtons.right = false;
+      };
+
+      this._onContextMenu = (e) => e.preventDefault();
+
       window.addEventListener("keydown", this._onKeyDown);
       window.addEventListener("keyup", this._onKeyUp);
       this.canvas.addEventListener("mousemove", this._onMouseMove);
+      this.canvas.addEventListener("mousedown", this._onMouseDown);
+      window.addEventListener("mouseup", this._onMouseUp);
+      this.canvas.addEventListener("contextmenu", this._onContextMenu);
+    }
+
+    isLeftAttackPressed() {
+      return this.mouseButtons.left || this.keys.has("j");
+    }
+
+    isRightAttackPressed() {
+      return this.mouseButtons.right || this.keys.has("k");
     }
 
     getMovementVector() {

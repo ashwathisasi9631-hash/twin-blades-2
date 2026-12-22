@@ -32,7 +32,7 @@ window.TwinBlades = window.TwinBlades || {};
         this.arena.x + this.arena.width / 2,
         this.arena.y + this.arena.height / 2
       );
-      this.bladeOrbitAngle = 0;
+      this.blades = new ns.TwinBladesController();
 
       this._bindUI();
     }
@@ -108,10 +108,7 @@ window.TwinBlades = window.TwinBlades || {};
 
     update(dt) {
       this.player.update(dt, this.input, this.arena);
-
-      // Orbit twin blades faster when moving
-      const orbitSpeed = 3.2 + this.player.moveIntensity * 2.4;
-      this.bladeOrbitAngle += orbitSpeed * dt;
+      this.blades.update(dt, this.player, this.input);
     }
 
     render() {
@@ -119,7 +116,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.renderer.drawGrid(48);
       this.renderer.drawArena(this.arena);
       this.renderer.drawPlayer(this.player);
-      this.renderer.drawTwinBlades(this.player, this.bladeOrbitAngle);
+      this.renderer.drawTwinBlades(this.player, this.blades);
     }
   }
 

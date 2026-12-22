@@ -97,13 +97,22 @@ window.TwinBlades = window.TwinBlades || {};
       ctx.restore();
     }
 
-    drawTwinBlades(player, bladeOrbitAngle) {
+    drawTwinBlades(player, blades) {
       const ctx = this.ctx;
       const orbitRadius = player.radius + 24;
-      const bladeColors = ["#38bdf8", "#f43f5e"];
+      const bladeList = [blades.left, blades.right];
 
-      for (let i = 0; i < 2; i++) {
-        const angle = bladeOrbitAngle + i * Math.PI;
+      // Draw active slash arcs first
+      for (const blade of bladeList) {
+        if (blade.slashTimer > 0) {
+          this._drawSlashArc(player, blade, blades.isSimultaneousSlash());
+        }
+      }
+
+      // Draw orbiting blades
+      for (let i = 0; i < bladeList.length; i++) {
+        const blade = bladeList[i];
+        const angle = blades.orbitAngle + i * Math.PI;
         const bx = player.x + Math.cos(angle) * orbitRadius;
         const by = player.y + Math.sin(angle) * orbitRadius;
 
@@ -111,7 +120,6 @@ window.TwinBlades = window.TwinBlades || {};
         ctx.translate(bx, by);
         ctx.rotate(angle + Math.PI / 2);
 
-        // Blade shape
         ctx.beginPath();
         ctx.moveTo(0, -16);
         ctx.lineTo(6, 4);
@@ -119,7 +127,7 @@ window.TwinBlades = window.TwinBlades || {};
         ctx.lineTo(-6, 4);
         ctx.closePath();
 
-        ctx.fillStyle = bladeColors[i];
+        ctx.fillStyle = blade.color;
         ctx.fill();
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = "#f8fafc";
@@ -127,6 +135,46 @@ window.TwinBlades = window.TwinBlades || {};
 
         ctx.restore();
       }
+    }
+
+    _drawSlashArc(player, blade, isSimultaneous) {
+      const ctx = this.ctx;
+      const progress = 1 - blade.slashTimer / blade.slashDuration;
+      const alpha = (1 - progress) * (isSimultaneous ? 0.95 : 0.78);
+      const startAngle = blade.angle - (blade.arcSpread / 2) * blade.swingDir;
+      const endAngle = blade.angle + (blade.arcSpread / 2) * blade.swingDir;
+
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.beginPath();
+      ctx.arc(
+        0,
+        0,
+        blade.range,
+        Math.min(startAngle, endAngle),
+        Math.max(startAngle, endAngle)
+      );
+      ctx.strokeStyle = blade.color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = isSimultaneous ? 14 : 10;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Inner bright edge
+      ctx.beginPath();
+      ctx.arc(
+        0,
+        0,
+        blade.range - 4,
+        Math.min(startAngle, endAngle),
+        Math.max(startAngle, endAngle)
+      );
+      ctx.strokeStyle = "#f8fafc";
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.restore();
     }
   }
 
