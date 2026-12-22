@@ -14,9 +14,19 @@
       <div id="hud" class="hud hidden">
         <div class="hud-left">
           <span class="hud-badge">TWIN BLADES</span>
-          <span id="hud-fps" class="hud-stat">60 FPS</span>
+          <div class="hud-bar-wrap" title="Health">
+            <span class="hud-bar-label">HP</span>
+            <div class="hud-bar-track">
+              <div id="hud-hp-fill" class="hud-bar-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-center">
+          <span class="hud-stat">WAVE <strong id="hud-wave">1</strong></span>
+          <span class="hud-stat">SCORE <strong id="hud-score">0</strong></span>
         </div>
         <div class="hud-right">
+          <span id="hud-fps" class="hud-stat">60 FPS</span>
           <button id="pause-btn" class="hud-btn" type="button">Pause</button>
         </div>
       </div>
@@ -33,6 +43,7 @@
   </div>
 
   <script defer src="js/input.js"></script>
+  <script defer src="js/player.js"></script>
   <script defer src="js/renderer.js"></script>
   <script defer src="js/game.js"></script>
   <script defer src="js/main.js"></script>

@@ -58,10 +58,43 @@ body {
 }
 
 .hud-left,
+.hud-center,
 .hud-right {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.hud-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.hud-bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+
+.hud-bar-track {
+  width: 120px;
+  height: 8px;
+  background: rgba(30, 41, 59, 0.9);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  border-radius: 999px;
+  transition: width 0.2s ease;
 }
 
 .hud-badge {

@@ -20,13 +20,18 @@ window.TwinBlades = window.TwinBlades || {};
       this.renderer = new ns.Renderer(canvas);
       this.input = new ns.InputHandler(canvas, () => this.togglePause());
 
-      this.player = {
-        x: canvas.width / 2,
-        y: canvas.height / 2,
-        radius: 18,
-        speed: 320,
-        aimAngle: 0,
+      const margin = 40;
+      this.arena = {
+        x: margin,
+        y: margin + 24,
+        width: canvas.width - margin * 2,
+        height: canvas.height - (margin * 2 + 24),
       };
+
+      this.player = new ns.Player(
+        this.arena.x + this.arena.width / 2,
+        this.arena.y + this.arena.height / 2
+      );
       this.bladeOrbitAngle = 0;
 
       this._bindUI();
@@ -102,27 +107,17 @@ window.TwinBlades = window.TwinBlades || {};
     }
 
     update(dt) {
-      const move = this.input.getMovementVector();
-      this.player.x += move.x * this.player.speed * dt;
-      this.player.y += move.y * this.player.speed * dt;
+      this.player.update(dt, this.input, this.arena);
 
-      // Clamp player inside canvas bounds
-      const pad = this.player.radius + 28;
-      this.player.x = Math.max(pad, Math.min(this.canvas.width - pad, this.player.x));
-      this.player.y = Math.max(pad, Math.min(this.canvas.height - pad, this.player.y));
-
-      // Aim toward mouse cursor
-      const dx = this.input.mouse.x - this.player.x;
-      const dy = this.input.mouse.y - this.player.y;
-      this.player.aimAngle = Math.atan2(dy, dx);
-
-      // Orbit twin blades
-      this.bladeOrbitAngle += 3.2 * dt;
+      // Orbit twin blades faster when moving
+      const orbitSpeed = 3.2 + this.player.moveIntensity * 2.4;
+      this.bladeOrbitAngle += orbitSpeed * dt;
     }
 
     render() {
       this.renderer.clear();
       this.renderer.drawGrid(48);
+      this.renderer.drawArena(this.arena);
       this.renderer.drawPlayer(this.player);
       this.renderer.drawTwinBlades(this.player, this.bladeOrbitAngle);
     }
