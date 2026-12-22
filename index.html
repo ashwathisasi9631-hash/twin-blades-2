@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twin Blades</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-container">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <div id="hud" class="hud hidden">
+        <div class="hud-left">
+          <span class="hud-badge">TWIN BLADES</span>
+          <span id="hud-fps" class="hud-stat">60 FPS</span>
+        </div>
+        <div class="hud-right">
+          <button id="pause-btn" class="hud-btn" type="button">Pause</button>
+        </div>
+      </div>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <h1 class="title">TWIN BLADES</h1>
+          <p class="subtitle">2D HTML5 Canvas Action Project</p>
+          <p class="controls-hint">Move: <strong>WASD / Arrow Keys</strong> &bull; Aim: <strong>Mouse</strong> &bull; Pause: <strong>Esc / P</strong></p>
+          <button id="start-btn" class="primary-btn" type="button">Start Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/input.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
