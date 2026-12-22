@@ -6,8 +6,13 @@ window.TwinBlades = window.TwinBlades || {};
   class HazardManager {
     constructor(arena) {
       this.arena = arena;
+      this.speedMultiplier = 1;
       this.hazards = this._createHazards(arena);
       this.spinAngle = 0;
+    }
+
+    setSpeedMultiplier(mult) {
+      this.speedMultiplier = mult;
     }
 
     _createHazards(arena) {
@@ -78,8 +83,8 @@ window.TwinBlades = window.TwinBlades || {};
       this.spinAngle += dt * 5;
 
       for (const h of this.hazards) {
-        h.x += h.vx * dt;
-        h.y += h.vy * dt;
+        h.x += h.vx * this.speedMultiplier * dt;
+        h.y += h.vy * this.speedMultiplier * dt;
 
         if (h.x < h.minX) {
           h.x = h.minX;

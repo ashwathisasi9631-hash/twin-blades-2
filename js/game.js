@@ -54,6 +54,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.hp = 100;
       this.maxHp = 100;
       this.iFrames = 0;
+      this.level = 1;
       this.step = 1;
       this.stepKills = 0;
       this.stepGoal = 5;
@@ -69,6 +70,8 @@ window.TwinBlades = window.TwinBlades || {};
           this.resume();
         } else if (this.state === "complete") {
           this.restart();
+        } else if (this.state === "level_complete") {
+          this.startLevel2();
         }
       });
 
@@ -98,6 +101,7 @@ window.TwinBlades = window.TwinBlades || {};
 
     restart() {
       this.score = 0;
+      this.level = 1;
       this.step = 1;
       this.stepKills = 0;
       this.stepGoal = 5;
@@ -112,6 +116,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.player.trail = [];
       this.hp = this.maxHp;
       this.iFrames = 0;
+      this.hazardManager.setSpeedMultiplier(1);
       this.hazardManager.reset();
       if (this.hpFillEl) this.hpFillEl.style.width = "100%";
       if (this.scoreEl) this.scoreEl.textContent = "0";
@@ -121,9 +126,27 @@ window.TwinBlades = window.TwinBlades || {};
       this.start();
     }
 
+    startLevel2() {
+      this.level = 2;
+      this.step = 1;
+      this.stepKills = 0;
+      this.stepGoal = 12;
+      this.targetManager.defaultHp = 2;
+      this.targetManager.targets = [];
+      this.targetManager.particles = [];
+      this.targetManager.popups = [];
+      this.hazardManager.setSpeedMultiplier(1.45);
+      this.hazardManager.reset();
+      this.start();
+    }
+
     _updateLevelHUD() {
       if (this.levelEl) {
-        this.levelEl.textContent = `LVL 1 • STEP ${this.step} (${this.stepKills}/${this.stepGoal})`;
+        if (this.level === 1) {
+          this.levelEl.textContent = `LVL 1 • STEP ${this.step} (${this.stepKills}/${this.stepGoal})`;
+        } else {
+          this.levelEl.textContent = `LVL 2 • PRECISION (${this.stepKills}/${this.stepGoal})`;
+        }
       }
     }
 
@@ -213,15 +236,21 @@ window.TwinBlades = window.TwinBlades || {};
     _advanceLevelProgress() {
       this.stepKills += 1;
       if (this.stepKills >= this.stepGoal) {
-        if (this.step === 1) {
+        if (this.level === 1 && this.step === 1) {
           this.step = 2;
           this.stepKills = 0;
           this.stepGoal = 8;
           this.targetManager.defaultHp = 2;
+        } else if (this.level === 1 && this.step === 2) {
+          this.state = "level_complete";
+          if (this.overlayTitle) this.overlayTitle.textContent = "LEVEL 1 COMPLETE!";
+          if (this.overlaySubtitle) this.overlaySubtitle.textContent = `Score: ${this.score} • Ready for Level 2?`;
+          this.startBtn.textContent = "Start Level 2";
+          this.overlay.classList.remove("hidden");
         } else {
           this.state = "complete";
-          if (this.overlayTitle) this.overlayTitle.textContent = "LEVEL 1 COMPLETE!";
-          if (this.overlaySubtitle) this.overlaySubtitle.textContent = `Final Score: ${this.score}`;
+          if (this.overlayTitle) this.overlayTitle.textContent = "VICTORY!";
+          if (this.overlaySubtitle) this.overlaySubtitle.textContent = `Level 2 Cleared! Final Score: ${this.score}`;
           this.startBtn.textContent = "Play Again";
           this.overlay.classList.remove("hidden");
         }
