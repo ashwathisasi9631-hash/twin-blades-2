@@ -4,6 +4,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("game-canvas");
   const hud = document.getElementById("hud");
   const fpsEl = document.getElementById("hud-fps");
+  const scoreEl = document.getElementById("hud-score");
   const overlay = document.getElementById("overlay");
   const startBtn = document.getElementById("start-btn");
   const pauseBtn = document.getElementById("pause-btn");
@@ -16,6 +17,7 @@ window.addEventListener("DOMContentLoaded", () => {
     canvas,
     hud,
     fpsEl,
+    scoreEl,
     overlay,
     startBtn,
     pauseBtn,

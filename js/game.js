@@ -4,10 +4,11 @@ window.TwinBlades = window.TwinBlades || {};
   "use strict";
 
   class Game {
-    constructor({ canvas, hud, fpsEl, overlay, startBtn, pauseBtn, controlsBtn, controlGuide, leftCdEl, rightCdEl }) {
+    constructor({ canvas, hud, fpsEl, scoreEl, overlay, startBtn, pauseBtn, controlsBtn, controlGuide, leftCdEl, rightCdEl }) {
       this.canvas = canvas;
       this.hud = hud;
       this.fpsEl = fpsEl;
+      this.scoreEl = scoreEl;
       this.overlay = overlay;
       this.startBtn = startBtn;
       this.pauseBtn = pauseBtn;
@@ -42,7 +43,9 @@ window.TwinBlades = window.TwinBlades || {};
         this.arena.y + this.arena.height / 2
       );
       this.obstacleManager = new ns.ObstacleManager(this.arena);
+      this.targetManager = new ns.TargetManager(this.arena, this.obstacleManager);
       this.blades = new ns.TwinBladesController();
+      this.score = 0;
 
       this._bindUI();
     }
@@ -133,6 +136,10 @@ window.TwinBlades = window.TwinBlades || {};
       this.player.update(dt, this.input, this.arena);
       this.obstacleManager.resolveCircleCollision(this.player);
       this.blades.update(dt, this.player, this.input);
+      this.targetManager.update(dt, this.player, this.blades, (points) => {
+        this.score += points;
+        if (this.scoreEl) this.scoreEl.textContent = String(this.score);
+      });
       this._updateCooldownHUD();
     }
 
@@ -152,6 +159,7 @@ window.TwinBlades = window.TwinBlades || {};
       this.renderer.drawGrid(48);
       this.renderer.drawArena(this.arena);
       this.renderer.drawObstacles(this.obstacleManager.obstacles);
+      this.renderer.drawTargets(this.targetManager);
       this.renderer.drawPlayer(this.player);
       this.renderer.drawTwinBlades(this.player, this.blades);
     }

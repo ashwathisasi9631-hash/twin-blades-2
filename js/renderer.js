@@ -76,6 +76,71 @@ window.TwinBlades = window.TwinBlades || {};
       }
     }
 
+    drawTargets(targetManager) {
+      const ctx = this.ctx;
+
+      // Draw targets
+      for (const t of targetManager.targets) {
+        const pulse = 1 + Math.sin(t.pulsePhase) * 0.08;
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        ctx.scale(pulse, pulse);
+
+        // Outer ring
+        ctx.beginPath();
+        ctx.arc(0, 0, t.radius + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = t.hitFlash > 0 ? "#ffffff" : "rgba(245, 158, 11, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Diamond target body
+        ctx.beginPath();
+        ctx.moveTo(0, -t.radius);
+        ctx.lineTo(t.radius, 0);
+        ctx.lineTo(0, t.radius);
+        ctx.lineTo(-t.radius, 0);
+        ctx.closePath();
+
+        ctx.fillStyle = t.hitFlash > 0 ? "#ffffff" : t.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fef3c7";
+        ctx.stroke();
+
+        // Inner HP dot if damaged
+        if (t.hp < t.maxHp) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#ef4444";
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // Draw destruction particles
+      for (const p of targetManager.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw floating score popups
+      for (const pop of targetManager.popups) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.life);
+        ctx.font = "bold 16px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+    }
+
     drawPlayer(player) {
       const ctx = this.ctx;
 
