@@ -9,6 +9,8 @@ window.addEventListener("DOMContentLoaded", () => {
   const pauseBtn = document.getElementById("pause-btn");
   const controlsBtn = document.getElementById("controls-btn");
   const controlGuide = document.getElementById("control-guide");
+  const leftCdEl = document.getElementById("hud-left-cd");
+  const rightCdEl = document.getElementById("hud-right-cd");
 
   const game = new window.TwinBlades.Game({
     canvas,
@@ -19,6 +21,8 @@ window.addEventListener("DOMContentLoaded", () => {
     pauseBtn,
     controlsBtn,
     controlGuide,
+    leftCdEl,
+    rightCdEl,
   });
 
   game.run();

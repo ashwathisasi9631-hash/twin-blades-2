@@ -4,7 +4,7 @@ window.TwinBlades = window.TwinBlades || {};
   "use strict";
 
   class Game {
-    constructor({ canvas, hud, fpsEl, overlay, startBtn, pauseBtn, controlsBtn, controlGuide }) {
+    constructor({ canvas, hud, fpsEl, overlay, startBtn, pauseBtn, controlsBtn, controlGuide, leftCdEl, rightCdEl }) {
       this.canvas = canvas;
       this.hud = hud;
       this.fpsEl = fpsEl;
@@ -13,6 +13,8 @@ window.TwinBlades = window.TwinBlades || {};
       this.pauseBtn = pauseBtn;
       this.controlsBtn = controlsBtn;
       this.controlGuide = controlGuide;
+      this.leftCdEl = leftCdEl;
+      this.rightCdEl = rightCdEl;
       this.showControlGuide = true;
 
       this.state = "menu"; // "menu" | "playing" | "paused"
@@ -129,6 +131,18 @@ window.TwinBlades = window.TwinBlades || {};
     update(dt) {
       this.player.update(dt, this.input, this.arena);
       this.blades.update(dt, this.player, this.input);
+      this._updateCooldownHUD();
+    }
+
+    _updateCooldownHUD() {
+      if (this.leftCdEl) {
+        const ready = 1 - this.blades.left.cooldown / this.blades.left.cooldownDuration;
+        this.leftCdEl.style.width = `${Math.round(ready * 100)}%`;
+      }
+      if (this.rightCdEl) {
+        const ready = 1 - this.blades.right.cooldown / this.blades.right.cooldownDuration;
+        this.rightCdEl.style.width = `${Math.round(ready * 100)}%`;
+      }
     }
 
     render() {

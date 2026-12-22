@@ -101,24 +101,52 @@ window.TwinBlades = window.TwinBlades || {};
       const ctx = this.ctx;
       const orbitRadius = player.radius + 24;
       const bladeList = [blades.left, blades.right];
+      const simultaneous = blades.isSimultaneousSlash();
 
       // Draw active slash arcs first
       for (const blade of bladeList) {
         if (blade.slashTimer > 0) {
-          this._drawSlashArc(player, blade, blades.isSimultaneousSlash());
+          this._drawSlashArc(player, blade, simultaneous);
         }
       }
 
-      // Draw orbiting blades
+      // Draw slash spark particles
+      for (const p of blades.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw blades (sweeping along slash arc if active, otherwise orbiting)
       for (let i = 0; i < bladeList.length; i++) {
         const blade = bladeList[i];
-        const angle = blades.orbitAngle + i * Math.PI;
-        const bx = player.x + Math.cos(angle) * orbitRadius;
-        const by = player.y + Math.sin(angle) * orbitRadius;
+        let angle;
+        let dist = orbitRadius;
+        let scale = 1;
+
+        if (blade.slashTimer > 0) {
+          const t = 1 - blade.slashTimer / blade.slashDuration;
+          const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+          const startAngle = blade.angle - (blade.arcSpread / 2) * blade.swingDir;
+          const endAngle = blade.angle + (blade.arcSpread / 2) * blade.swingDir;
+          angle = startAngle + (endAngle - startAngle) * eased;
+          dist = blade.range - 10;
+          scale = simultaneous ? 1.35 : 1.2;
+        } else {
+          angle = blades.orbitAngle + i * Math.PI;
+        }
+
+        const bx = player.x + Math.cos(angle) * dist;
+        const by = player.y + Math.sin(angle) * dist;
 
         ctx.save();
         ctx.translate(bx, by);
         ctx.rotate(angle + Math.PI / 2);
+        ctx.scale(scale, scale);
 
         ctx.beginPath();
         ctx.moveTo(0, -16);
