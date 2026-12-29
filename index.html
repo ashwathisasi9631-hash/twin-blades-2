@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TWIN BLADES // Crimson Eclipse</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="overlay active">
+      <div class="loading-content">
+        <div class="emblem">⚔️</div>
+        <h1 class="game-title">TWIN BLADES</h1>
+        <p class="subtitle">CRIMSON ECLIPSE</p>
+        <div class="progress-track">
+          <div id="loading-bar" class="progress-fill"></div>
+        </div>
+        <p id="loading-status" class="loading-status">Summoning Astral Blades... 0%</p>
+      </div>
+    </div>
+
+    <!-- Title / Start Screen -->
+    <div id="title-screen" class="overlay">
+      <div class="title-card">
+        <p class="eyebrow">2D ANIME ACTION</p>
+        <h1 class="game-title">TWIN BLADES</h1>
+        <p class="subtitle">CRIMSON ECLIPSE</p>
+        <div class="controls-grid">
+          <div><span>A / D</span> or <span>← / →</span> Move</div>
+          <div><span>W / Space</span> Jump &amp; Double Jump</div>
+          <div><span>J / Z</span> Twin Blade Combo</div>
+          <div><span>K / X</span> Crescent Dash</div>
+          <div><span>L / C</span> Astral Tempest (Special)</div>
+          <div><span>P / Esc</span> Pause</div>
+        </div>
+        <button id="start-btn" class="btn-primary">ENTER THE ECLIPSE</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="bar-group">
+          <div class="bar-label">
+            <span>HP</span>
+            <span id="hp-text">100 / 100</span>
+          </div>
+          <div class="bar-track hp-track">
+            <div id="hp-bar" class="bar-fill hp-fill"></div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">
+            <span>ASTRAL</span>
+            <span id="mp-text">100 / 100</span>
+          </div>
+          <div class="bar-track mp-track">
+            <div id="mp-bar" class="bar-fill mp-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="wave-badge" id="wave-text">STAGE 1 · WAVE 1</div>
+        <div class="score-text">SCORE <span id="score-text">000000</span></div>
+      </div>
+
+      <div class="hud-right">
+        <div id="combo-box" class="combo-box hidden">
+          <span id="combo-count">0</span>
+          <small>HIT COMBO</small>
+        </div>
+        <button id="pause-btn" class="btn-icon" title="Pause (P)">❚❚</button>
+      </div>
+    </div>
+
+    <!-- Pause / Game Over / Victory Overlay -->
+    <div id="modal-screen" class="overlay">
+      <div class="title-card">
+        <h2 id="modal-title" class="modal-title">PAUSED</h2>
+        <p id="modal-desc" class="modal-desc">Take a breath, blade dancer.</p>
+        <div class="modal-actions">
+          <button id="resume-btn" class="btn-primary">RESUME</button>
+          <button id="restart-btn" class="btn-secondary">RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch Controls for Mobile/Tablet -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button class="touch-btn" data-key="left">◀</button>
+        <button class="touch-btn" data-key="right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button class="touch-btn accent" data-key="attack">⚔</button>
+        <button class="touch-btn" data-key="dash">💨</button>
+        <button class="touch-btn special" data-key="special">✦</button>
+        <button class="touch-btn" data-key="jump">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
