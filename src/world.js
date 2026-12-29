@@ -14,9 +14,17 @@ export class World2D {
   draw(ctx, viewW, viewH, camX, time, level = 1) {
     const groundY = viewH - 96;
 
-    // Sky gradient (Level 1: Crimson Forest | Level 2: Haunted Ruin | Level 3: Eclipse Spire)
+    // Sky gradient (1: Forest | 2: Ancient Temple | 3: Cursed Kingdom | 4: Frozen | 5: Desert)
     const sky = ctx.createLinearGradient(0, 0, 0, viewH);
-    if (level === 2) {
+    if (level === 5) {
+      sky.addColorStop(0, '#1f0b08');
+      sky.addColorStop(0.55, '#4a1c12');
+      sky.addColorStop(1, '#7a3316');
+    } else if (level === 4) {
+      sky.addColorStop(0, '#061224');
+      sky.addColorStop(0.55, '#0f2c4c');
+      sky.addColorStop(1, '#1e4b6e');
+    } else if (level === 2) {
       sky.addColorStop(0, '#070b18');
       sky.addColorStop(0.55, '#102033');
       sky.addColorStop(1, '#1b1638');
@@ -68,8 +76,38 @@ export class World2D {
     ctx.closePath();
     ctx.fill();
 
-    // Midground: Level 1 Forest | Level 2 Ancient Temple | Level 3 Cursed Kingdom Castles
-    if (level === 3) {
+    // Midground: 1 Forest | 2 Temple | 3 Castle | 4 Frozen | 5 Desert
+    if (level === 5) {
+      // Desert Pyramids & Dunes
+      ctx.fillStyle = '#3b180e';
+      const spacing = 380;
+      const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
+      const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
+      for (let i = startIdx; i <= endIdx; i++) {
+        const px = i * spacing - camX * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(px, groundY);
+        ctx.lineTo(px + 95, groundY - 170);
+        ctx.lineTo(px + 190, groundY);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (level === 4) {
+      // Frozen Ice Spires
+      ctx.fillStyle = '#163b5c';
+      const spacing = 310;
+      const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
+      const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
+      for (let i = startIdx; i <= endIdx; i++) {
+        const px = i * spacing - camX * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(px, groundY);
+        ctx.lineTo(px + 26, groundY - 185);
+        ctx.lineTo(px + 54, groundY);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (level === 3) {
       ctx.fillStyle = '#1b0c26';
       const spacing = 360;
       const startIdx = Math.floor((camX * 0.55) / spacing) - 1;

@@ -119,6 +119,15 @@ function spawnWave(waveNum) {
     enemies.push(new Enemy(player.x + 380, groundY - 160, 'wisp'));
     enemies.push(new Enemy(player.x + 560, groundY - 60, 'ronin'));
     enemies.push(new Enemy(player.x + 720, groundY - 180, 'wisp'));
+  } else if (waveNum === 3) {
+    enemies.push(new Enemy(player.x + 380, groundY - 70, 'knight'));
+    enemies.push(new Enemy(player.x + 560, groundY - 170, 'wisp'));
+    enemies.push(new Enemy(player.x + 760, groundY - 90, 'ronin'));
+  } else if (waveNum === 4) {
+    enemies.push(new Enemy(player.x + 360, groundY - 70, 'knight'));
+    enemies.push(new Enemy(player.x + 540, groundY - 170, 'wisp'));
+    enemies.push(new Enemy(player.x + 720, groundY - 70, 'knight'));
+    enemies.push(new Enemy(Math.max(100, player.x - 300), groundY - 160, 'wisp'));
   } else {
     enemies.push(new Enemy(player.x + 380, groundY - 70, 'knight'));
     enemies.push(new Enemy(player.x + 560, groundY - 170, 'wisp'));
@@ -126,17 +135,24 @@ function spawnWave(waveNum) {
     enemies.push(new Enemy(Math.max(100, player.x - 320), groundY - 60, 'knight'));
   }
 
-  // Apply difficulty scaling (Level 2 adds medium difficulty 1.2x)
+  // Apply difficulty scaling per level
   const baseMult = settingDifficulty.value === 'hard' ? 1.4 : 1.0;
-  const mult = waveNum === 2 ? baseMult * 1.2 : baseMult;
+  const levelScale = [1, 1.0, 1.2, 1.35, 1.55, 1.8][waveNum] || 1.0;
+  const mult = baseMult * levelScale;
   for (const e of enemies) {
     e.maxHp = Math.round(e.maxHp * mult);
     e.hp = e.maxHp;
     e.damage = Math.round(e.damage * mult);
   }
 
-  waveText.textContent =
-    waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : waveNum === 2 ? 'LEVEL 2 · ANCIENT TEMPLE' : 'LEVEL 1 · FOREST';
+  const levelNames = {
+    1: 'LEVEL 1 · FOREST',
+    2: 'LEVEL 2 · ANCIENT TEMPLE',
+    3: 'LEVEL 3 · CURSED KINGDOM',
+    4: 'LEVEL 4 · FROZEN TUNDRA',
+    5: 'LEVEL 5 · SCORCHED DESERT',
+  };
+  waveText.textContent = levelNames[waveNum] || `LEVEL ${waveNum}`;
 }
 
 function startNewGame() {
@@ -353,7 +369,7 @@ function update(dt) {
 
   // Check wave progression (finish level OR collect required coins)
   if (enemies.length === 0 || coins >= requiredCoins) {
-    if (wave < 3) {
+    if (wave < 5) {
       wave += 1;
       // Level Complete Rewards
       score += 300;
