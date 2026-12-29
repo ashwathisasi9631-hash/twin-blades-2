@@ -62,17 +62,21 @@ export class World2D {
     ctx.closePath();
     ctx.fill();
 
-    // Midground torii-style pillars (parallax 0.55)
-    ctx.fillStyle = '#1e133b';
-    const spacing = 380;
+    // Midground forest trees & ancient silhouettes (parallax 0.55)
+    ctx.fillStyle = '#13221d';
+    const spacing = 300;
     const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
     const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
     for (let i = startIdx; i <= endIdx; i++) {
       const px = i * spacing - camX * 0.55;
-      ctx.fillRect(px, groundY - 120, 12, 120);
-      ctx.fillRect(px + 64, groundY - 120, 12, 120);
-      ctx.fillRect(px - 10, groundY - 124, 96, 10);
-      ctx.fillRect(px - 4, groundY - 102, 84, 6);
+      // Tree trunk
+      ctx.fillRect(px + 24, groundY - 170, 22, 170);
+      // Layered canopy
+      ctx.beginPath();
+      ctx.arc(px + 35, groundY - 175, 58, 0, Math.PI * 2);
+      ctx.arc(px + 5, groundY - 145, 42, 0, Math.PI * 2);
+      ctx.arc(px + 65, groundY - 145, 42, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Ground platform

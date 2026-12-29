@@ -105,7 +105,16 @@ function spawnWave(waveNum) {
     enemies.push(new Enemy(player.x + 460, groundY - 90, 'boss'));
     enemies.push(new Enemy(Math.max(100, player.x - 320), groundY - 60, 'stalker'));
   }
-  waveText.textContent = waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : `STAGE 1 · WAVE ${waveNum}`;
+
+  // Apply difficulty scaling
+  const mult = settingDifficulty.value === 'hard' ? 1.4 : 1.0;
+  for (const e of enemies) {
+    e.maxHp = Math.round(e.maxHp * mult);
+    e.hp = e.maxHp;
+    e.damage = Math.round(e.damage * mult);
+  }
+
+  waveText.textContent = waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : `LEVEL ${waveNum} · FOREST`;
 }
 
 function startNewGame() {
@@ -314,9 +323,12 @@ function update(dt) {
   if (enemies.length === 0 || coins >= requiredCoins) {
     if (wave < 3) {
       wave += 1;
-      player.hp = Math.min(player.maxHp, player.hp + 20);
+      // Level Complete Rewards
+      score += 300;
+      player.hp = Math.min(player.maxHp, player.hp + 25);
+      player.mp = Math.min(player.maxMp, player.mp + 40);
       spawnWave(wave);
-      vfx.spawnText(player.x + player.w / 2, player.y - 30, `WAVE ${wave}!`, '#ffd166');
+      vfx.spawnText(player.x + player.w / 2, player.y - 34, `LEVEL COMPLETE! +300 PTS`, '#ffd166');
     } else {
       state = 'victory';
       showModal('ECLIPSE CONQUERED!', `Final Score: ${score}. You mastered the Twin Blades!`, false);
