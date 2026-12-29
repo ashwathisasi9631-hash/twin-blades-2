@@ -68,8 +68,25 @@ export class World2D {
     ctx.closePath();
     ctx.fill();
 
-    // Midground: Level 1 Forest vs Level 2 Haunted Ruin
-    if (level === 2) {
+    // Midground: Level 1 Forest | Level 2 Ancient Temple | Level 3 Cursed Kingdom Castles
+    if (level === 3) {
+      ctx.fillStyle = '#1b0c26';
+      const spacing = 360;
+      const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
+      const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
+      for (let i = startIdx; i <= endIdx; i++) {
+        const px = i * spacing - camX * 0.55;
+        // Cursed castle tower & battlements
+        ctx.fillRect(px, groundY - 210, 76, 210);
+        ctx.fillRect(px - 10, groundY - 226, 20, 16);
+        ctx.fillRect(px + 28, groundY - 226, 20, 16);
+        ctx.fillRect(px + 66, groundY - 226, 20, 16);
+        // Glowing cursed castle window
+        ctx.fillStyle = 'rgba(255, 51, 102, 0.55)';
+        ctx.fillRect(px + 30, groundY - 155, 16, 28);
+        ctx.fillStyle = '#1b0c26';
+      }
+    } else if (level === 2) {
       ctx.fillStyle = '#182438';
       const spacing = 320;
       const startIdx = Math.floor((camX * 0.55) / spacing) - 1;

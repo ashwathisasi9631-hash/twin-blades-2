@@ -52,6 +52,7 @@ let player = new Player(220, 200);
 let enemies = [];
 let collectibles = [];
 let obstacles = [];
+let platforms = [];
 
 let state = 'loading'; // loading | title | playing | paused | gameover | victory
 let score = 0;
@@ -82,8 +83,16 @@ function spawnWave(waveNum) {
   enemies = [];
   collectibles = [];
   obstacles = [];
+  platforms = [];
   const groundY = window.innerHeight - 96;
   requiredCoins = waveNum * 5;
+
+  if (waveNum === 3) {
+    // Level 3: Cursed Kingdom platform sections
+    platforms.push({ x: 380, y: groundY - 95, w: 150, h: 14 });
+    platforms.push({ x: 640, y: groundY - 165, w: 160, h: 14 });
+    platforms.push({ x: 920, y: groundY - 110, w: 150, h: 14 });
+  }
 
   if (waveNum === 2) {
     // Haunted Ruin obstacles (cursed stone spikes to jump over)
@@ -111,8 +120,10 @@ function spawnWave(waveNum) {
     enemies.push(new Enemy(player.x + 560, groundY - 60, 'ronin'));
     enemies.push(new Enemy(player.x + 720, groundY - 180, 'wisp'));
   } else {
-    enemies.push(new Enemy(player.x + 460, groundY - 90, 'boss'));
-    enemies.push(new Enemy(Math.max(100, player.x - 320), groundY - 60, 'stalker'));
+    enemies.push(new Enemy(player.x + 380, groundY - 70, 'knight'));
+    enemies.push(new Enemy(player.x + 560, groundY - 170, 'wisp'));
+    enemies.push(new Enemy(player.x + 760, groundY - 90, 'boss'));
+    enemies.push(new Enemy(Math.max(100, player.x - 320), groundY - 60, 'knight'));
   }
 
   // Apply difficulty scaling (Level 2 adds medium difficulty 1.2x)
@@ -259,7 +270,7 @@ function update(dt) {
   const viewH = window.innerHeight;
   const groundY = viewH - 96;
 
-  player.update(dt, input, groundY, world.width, vfx);
+  player.update(dt, input, groundY, world.width, vfx, platforms);
   camera.update(dt, player.x, viewW);
   vfx.update(dt);
 
@@ -375,6 +386,13 @@ function render() {
     const offset = camera.getOffset();
     ctx.save();
     ctx.translate(offset.x, offset.y);
+    for (const p of platforms) {
+      ctx.fillStyle = '#241436';
+      ctx.strokeStyle = '#ff3366';
+      ctx.lineWidth = 2;
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+    }
     for (const obs of obstacles) {
       ctx.fillStyle = '#1f2937';
       ctx.strokeStyle = '#38e8ff';

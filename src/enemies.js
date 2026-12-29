@@ -29,6 +29,16 @@ export class Enemy {
       this.color = '#ff4d6d';
       this.detectRange = 420;
       this.attackRange = 54;
+    } else if (type === 'knight') {
+      this.w = 44;
+      this.h = 66;
+      this.maxHp = 130;
+      this.speed = 165;
+      this.damage = 20;
+      this.score = 400;
+      this.color = '#f97316';
+      this.detectRange = 480;
+      this.attackRange = 60;
     } else if (type === 'wisp') {
       this.w = 34;
       this.h = 34;
@@ -99,6 +109,16 @@ export class Enemy {
     } else if (dist <= this.detectRange) {
       this.state = 'chase';
       this.vx = this.dir * this.speed;
+    } else if (type === 'knight') {
+      this.w = 44;
+      this.h = 66;
+      this.maxHp = 130;
+      this.speed = 165;
+      this.damage = 20;
+      this.score = 400;
+      this.color = '#f97316';
+      this.detectRange = 480;
+      this.attackRange = 60;
     } else if (type === 'wisp') {
       this.w = 34;
       this.h = 34;

@@ -52,7 +52,7 @@ export class Player {
     ];
   }
 
-  update(dt, input, groundY, worldWidth, vfx) {
+  update(dt, input, groundY, worldWidth, vfx, platforms = []) {
     this.animTime += dt;
     this.mp = Math.min(this.maxMp, this.mp + 11 * dt);
 
@@ -169,16 +169,37 @@ export class Player {
     }
 
     // Integrate position
+    const prevBottom = this.y + this.h;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     this.x = Math.max(12, Math.min(worldWidth - this.w - 12, this.x));
 
-    if (this.y + this.h >= groundY) {
+    let landed = false;
+    // Platform collisions (one-way from above)
+    if (this.vy >= 0) {
+      for (const p of platforms) {
+        if (
+          this.x + this.w > p.x &&
+          this.x < p.x + p.w &&
+          prevBottom <= p.y + 8 &&
+          this.y + this.h >= p.y
+        ) {
+          this.y = p.y - this.h;
+          this.vy = 0;
+          this.grounded = true;
+          this.jumpsLeft = 2;
+          landed = true;
+          break;
+        }
+      }
+    }
+
+    if (!landed && this.y + this.h >= groundY) {
       this.y = groundY - this.h;
       this.vy = 0;
       this.grounded = true;
       this.jumpsLeft = 2;
-    } else {
+    } else if (!landed) {
       this.grounded = false;
     }
 
