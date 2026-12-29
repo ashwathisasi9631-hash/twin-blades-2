@@ -10,16 +10,18 @@
   <div id="game-shell">
     <canvas id="game-canvas"></canvas>
 
-    <!-- Loading Screen -->
+    <!-- Opening Page -->
     <div id="loading-screen" class="overlay active">
+      <div class="dark-fantasy-bg" aria-hidden="true">
+        <div class="eclipse-glow"></div>
+        <div class="ember-layer"></div>
+        <div class="mist-layer"></div>
+      </div>
       <div class="loading-content">
         <div class="emblem">⚔️</div>
         <h1 class="game-title">TWIN BLADES</h1>
         <p class="subtitle">CRIMSON ECLIPSE</p>
-        <div class="progress-track">
-          <div id="loading-bar" class="progress-fill"></div>
-        </div>
-        <p id="loading-status" class="loading-status">Summoning Astral Blades... 0%</p>
+        <button id="next-btn" class="btn-primary">NEXT</button>
       </div>
     </div>
 

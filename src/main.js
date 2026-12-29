@@ -10,8 +10,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
 const loadingScreen = document.getElementById('loading-screen');
-const loadingBar = document.getElementById('loading-bar');
-const loadingStatus = document.getElementById('loading-status');
+const nextBtn = document.getElementById('next-btn');
 const titleScreen = document.getElementById('title-screen');
 const instructionsScreen = document.getElementById('instructions-screen');
 const settingsScreen = document.getElementById('settings-screen');
@@ -242,29 +241,11 @@ pauseBtn.addEventListener('click', () => {
   }
 });
 
-function runLoadingSequence() {
-  const steps = [
-    { pct: 25, msg: 'Sharpening Twin Blades... 25%' },
-    { pct: 55, msg: 'Aligning Crimson Eclipse... 55%' },
-    { pct: 85, msg: 'Summoning Shadow Foes... 85%' },
-    { pct: 100, msg: 'Ready! 100%' },
-  ];
-  let idx = 0;
-  const timer = setInterval(() => {
-    const s = steps[idx];
-    loadingBar.style.width = `${s.pct}%`;
-    loadingStatus.textContent = s.msg;
-    idx++;
-    if (idx >= steps.length) {
-      clearInterval(timer);
-      setTimeout(() => {
-        loadingScreen.classList.remove('active');
-        titleScreen.classList.add('active');
-        state = 'title';
-      }, 280);
-    }
-  }, 240);
-}
+nextBtn.addEventListener('click', () => {
+  loadingScreen.classList.remove('active');
+  titleScreen.classList.add('active');
+  state = 'title';
+});
 
 function updateHUD() {
   hpBar.style.width = `${(player.hp / player.maxHp) * 100}%`;
@@ -476,5 +457,4 @@ function gameLoop(now) {
   requestAnimationFrame(gameLoop);
 }
 
-runLoadingSequence();
 requestAnimationFrame(gameLoop);
