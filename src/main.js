@@ -718,6 +718,8 @@ function startNewGame() {
   titleScreen.classList.remove('active');
   modalScreen.classList.remove('active');
   hud.classList.remove('hidden');
+  audio.setSettings(settingSound.checked, Number(settingVolume.value));
+  audio.startMusic();
   state = 'playing';
   // Boss Health Bar
   const boss = enemies.find((e) => e.type === 'boss' && e.state !== 'defeated');
@@ -1607,6 +1609,7 @@ function update(dt) {
       player.hitTargets.add(e);
       const knockDir = e.x >= player.x ? 1 : -1;
       const killed = e.takeDamage(player.activeHitbox.damage, knockDir, vfx);
+      audio.playSfx('hit');
       camera.shake(7, 0.14);
       combo += 1;
       comboTimer = 2.4;
