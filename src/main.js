@@ -242,7 +242,7 @@ function update(dt) {
       camera.shake(7, 0.14);
       combo += 1;
       comboTimer = 2.4;
-      player.mp = Math.min(player.maxMp, player.mp + 6);
+      player.mp = Math.min(player.maxMp, player.mp + (player.weaponIndex === 3 ? 12 : 6));
 
       if (killed) {
         score += e.score + combo * 15;

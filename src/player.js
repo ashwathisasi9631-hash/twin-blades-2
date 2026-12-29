@@ -41,11 +41,13 @@ export class Player {
     this.runCycle = 0;
     this.invulnTimer = 0;
 
-    // Weapon stances: 0 = Twin Katanas, 1 = Twin Daggers
+    // Weapon collection: distinct twin blades with unique powers
     this.weaponIndex = 0;
     this.weapons = [
-      { name: 'Twin Katanas', reach: 72, damage: 22, cooldown: 0.22, color: '#ff2a55', length: 26 },
-      { name: 'Twin Daggers', reach: 54, damage: 15, cooldown: 0.12, color: '#38e8ff', length: 17 },
+      { name: 'Crimson Katanas', reach: 72, damage: 22, cooldown: 0.21, color: '#ff2a55', length: 26 },
+      { name: 'Obsidian Daggers', reach: 54, damage: 15, cooldown: 0.11, color: '#38e8ff', length: 17 },
+      { name: 'Eclipse Greatswords', reach: 92, damage: 34, cooldown: 0.34, color: '#ffd166', length: 34 },
+      { name: 'Astral Sabers', reach: 80, damage: 26, cooldown: 0.22, color: '#c084fc', length: 29 },
     ];
   }
 
