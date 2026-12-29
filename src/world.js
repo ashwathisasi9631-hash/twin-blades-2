@@ -1,0 +1,95 @@
+// 2D Side-Scrolling Anime Fantasy World (Parallax Background + Ground)
+
+export class World2D {
+  constructor(width = 2400) {
+    this.width = width;
+    this.stars = Array.from({ length: 70 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * 340,
+      r: 0.8 + Math.random() * 1.8,
+      twinkle: Math.random() * Math.PI * 2,
+    }));
+  }
+
+  draw(ctx, viewW, viewH, camX, time) {
+    const groundY = viewH - 96;
+
+    // Sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+    sky.addColorStop(0, '#090717');
+    sky.addColorStop(0.55, '#191036');
+    sky.addColorStop(1, '#2b123f');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Stars (parallax 0.1)
+    for (const s of this.stars) {
+      const sx = ((s.x - camX * 0.1) % viewW + viewW) % viewW;
+      const alpha = 0.4 + 0.5 * Math.sin(time * 2.2 + s.twinkle);
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crimson Eclipse Moon (parallax 0.06)
+    const moonX = viewW * 0.72 - camX * 0.06;
+    const moonY = Math.max(110, viewH * 0.24);
+    ctx.save();
+    ctx.shadowColor = '#ff3366';
+    ctx.shadowBlur = 45;
+    ctx.fillStyle = '#ff3366';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0c081d';
+    ctx.beginPath();
+    ctx.arc(moonX - 10, moonY - 6, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Distant mountains / spires (parallax 0.25)
+    ctx.fillStyle = '#140d29';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let x = 0; x <= viewW + 120; x += 120) {
+      const wx = x + camX * 0.25;
+      const h = 90 + Math.sin(wx * 0.008) * 55 + Math.cos(wx * 0.017) * 35;
+      ctx.lineTo(x, groundY - h);
+    }
+    ctx.lineTo(viewW, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Midground torii-style pillars (parallax 0.55)
+    ctx.fillStyle = '#1e133b';
+    const spacing = 380;
+    const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
+    const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
+    for (let i = startIdx; i <= endIdx; i++) {
+      const px = i * spacing - camX * 0.55;
+      ctx.fillRect(px, groundY - 120, 12, 120);
+      ctx.fillRect(px + 64, groundY - 120, 12, 120);
+      ctx.fillRect(px - 10, groundY - 124, 96, 10);
+      ctx.fillRect(px - 4, groundY - 102, 84, 6);
+    }
+
+    // Ground platform
+    ctx.fillStyle = '#0d091a';
+    ctx.fillRect(0, groundY, viewW, viewH - groundY);
+
+    // Glowing horizon line
+    ctx.strokeStyle = '#ff3366';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = '#ff3366';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(viewW, groundY);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    return groundY;
+  }
+}

@@ -25,10 +25,28 @@
 
     <!-- Title / Start Screen -->
     <div id="title-screen" class="overlay">
-      <div class="title-card">
-        <p class="eyebrow">2D ANIME ACTION</p>
+      <div class="dark-fantasy-bg" aria-hidden="true">
+        <div class="eclipse-glow"></div>
+        <div class="ember-layer"></div>
+        <div class="mist-layer"></div>
+      </div>
+      <div class="title-card menu-card">
+        <p class="eyebrow">2D DARK FANTASY ACTION</p>
         <h1 class="game-title">TWIN BLADES</h1>
         <p class="subtitle">CRIMSON ECLIPSE</p>
+        <div class="menu-buttons">
+          <button id="start-btn" class="btn-primary">PLAY</button>
+          <button id="instructions-btn" class="btn-secondary">INSTRUCTIONS</button>
+          <button id="settings-btn" class="btn-secondary">SETTINGS</button>
+          <button id="exit-btn" class="btn-ghost">EXIT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructions-screen" class="overlay">
+      <div class="title-card">
+        <h2 class="modal-title">INSTRUCTIONS</h2>
         <div class="controls-grid">
           <div><span>A / D</span> or <span>← / →</span> Move</div>
           <div><span>W / Space</span> Jump &amp; Double Jump</div>
@@ -37,7 +55,32 @@
           <div><span>L / C</span> Astral Tempest (Special)</div>
           <div><span>P / Esc</span> Pause</div>
         </div>
-        <button id="start-btn" class="btn-primary">ENTER THE ECLIPSE</button>
+        <button id="instructions-back-btn" class="btn-primary">BACK</button>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-screen" class="overlay">
+      <div class="title-card">
+        <h2 class="modal-title">SETTINGS</h2>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Screen Shake</span>
+            <input type="checkbox" id="setting-shake" checked />
+          </label>
+          <label class="setting-row">
+            <span>Touch Controls</span>
+            <input type="checkbox" id="setting-touch" />
+          </label>
+          <label class="setting-row">
+            <span>Difficulty</span>
+            <select id="setting-difficulty">
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Nightmare</option>
+            </select>
+          </label>
+        </div>
+        <button id="settings-back-btn" class="btn-primary">SAVE &amp; BACK</button>
       </div>
     </div>
 

@@ -346,6 +346,112 @@ html, body {
   cursor: pointer;
 }
 
+/* Dark Fantasy Animated Title Background */
+.dark-fantasy-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #240c2e 0%, #10071a 55%, #05030a 100%);
+  z-index: -1;
+}
+
+.eclipse-glow {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: 340px;
+  height: 340px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 51, 102, 0.35) 0%, rgba(120, 15, 55, 0.14) 50%, transparent 72%);
+  animation: eclipsePulse 5s ease-in-out infinite;
+}
+
+.ember-layer {
+  position: absolute;
+  inset: -40px;
+  background-image:
+    radial-gradient(2px 2px at 15% 80%, rgba(255, 90, 120, 0.8), transparent),
+    radial-gradient(2px 2px at 35% 65%, rgba(255, 209, 102, 0.7), transparent),
+    radial-gradient(3px 3px at 55% 85%, rgba(255, 51, 102, 0.75), transparent),
+    radial-gradient(2px 2px at 75% 70%, rgba(56, 232, 255, 0.55), transparent),
+    radial-gradient(2px 2px at 88% 90%, rgba(255, 90, 120, 0.7), transparent);
+  background-size: 260px 260px;
+  animation: emberDrift 10s linear infinite;
+}
+
+.mist-layer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(18, 6, 28, 0.85) 100%);
+}
+
+@keyframes eclipsePulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
+  50% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+}
+
+@keyframes emberDrift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-260px); }
+}
+
+.menu-card {
+  width: min(440px, 92vw);
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.btn-ghost:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 22px 0 26px;
+  text-align: left;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+.setting-row select {
+  background: #16122b;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
 /* Touch Controls */
 .touch-controls {
   position: absolute;

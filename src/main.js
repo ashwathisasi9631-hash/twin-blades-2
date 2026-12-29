@@ -1,0 +1,307 @@
+import { InputManager, Camera2D, rectsOverlap } from './engine.js';
+import { VFXManager } from './vfx.js';
+import { Player } from './player.js';
+import { World2D } from './world.js';
+import { Enemy } from './enemies.js';
+
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+
+const loadingScreen = document.getElementById('loading-screen');
+const loadingBar = document.getElementById('loading-bar');
+const loadingStatus = document.getElementById('loading-status');
+const titleScreen = document.getElementById('title-screen');
+const hud = document.getElementById('hud');
+const modalScreen = document.getElementById('modal-screen');
+const modalTitle = document.getElementById('modal-title');
+const modalDesc = document.getElementById('modal-desc');
+const resumeBtn = document.getElementById('resume-btn');
+const restartBtn = document.getElementById('restart-btn');
+const startBtn = document.getElementById('start-btn');
+const instructionsBtn = document.getElementById('instructions-btn');
+const settingsBtn = document.getElementById('settings-btn');
+const exitBtn = document.getElementById('exit-btn');
+const instructionsScreen = document.getElementById('instructions-screen');
+const settingsScreen = document.getElementById('settings-screen');
+const instructionsBackBtn = document.getElementById('instructions-back-btn');
+const settingsBackBtn = document.getElementById('settings-back-btn');
+const settingShake = document.getElementById('setting-shake');
+const settingTouch = document.getElementById('setting-touch');
+const settingDifficulty = document.getElementById('setting-difficulty');
+const pauseBtn = document.getElementById('pause-btn');
+const touchControls = document.getElementById('touch-controls');
+
+const hpBar = document.getElementById('hp-bar');
+const hpText = document.getElementById('hp-text');
+const mpBar = document.getElementById('mp-bar');
+const mpText = document.getElementById('mp-text');
+const waveText = document.getElementById('wave-text');
+const scoreText = document.getElementById('score-text');
+const comboBox = document.getElementById('combo-box');
+const comboCount = document.getElementById('combo-count');
+
+const input = new InputManager();
+const world = new World2D(2400);
+let camera = new Camera2D(world.width);
+let vfx = new VFXManager();
+let player = new Player(220, 200);
+let enemies = [];
+
+let state = 'loading'; // loading | title | playing | paused | gameover | victory
+let score = 0;
+let combo = 0;
+let comboTimer = 0;
+let wave = 1;
+let totalTime = 0;
+let lastTime = performance.now();
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// Show touch controls on touch-capable devices
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+  touchControls.classList.remove('hidden');
+}
+
+function spawnWave(waveNum) {
+  enemies = [];
+  const groundY = window.innerHeight - 96;
+  if (waveNum === 1) {
+    enemies.push(new Enemy(player.x + 420, groundY - 60, 'stalker'));
+    enemies.push(new Enemy(player.x + 620, groundY - 60, 'stalker'));
+    enemies.push(new Enemy(player.x + 800, groundY - 60, 'ronin'));
+  } else if (waveNum === 2) {
+    enemies.push(new Enemy(Math.max(100, player.x - 360), groundY - 60, 'ronin'));
+    enemies.push(new Enemy(player.x + 400, groundY - 60, 'stalker'));
+    enemies.push(new Enemy(player.x + 560, groundY - 60, 'ronin'));
+    enemies.push(new Enemy(player.x + 740, groundY - 60, 'stalker'));
+  } else {
+    enemies.push(new Enemy(player.x + 460, groundY - 90, 'boss'));
+    enemies.push(new Enemy(Math.max(100, player.x - 320), groundY - 60, 'stalker'));
+  }
+  waveText.textContent = waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : `STAGE 1 · WAVE ${waveNum}`;
+}
+
+function startNewGame() {
+  score = 0;
+  combo = 0;
+  comboTimer = 0;
+  wave = 1;
+  vfx = new VFXManager();
+  camera = new Camera2D(world.width);
+  player = new Player(260, window.innerHeight - 160);
+  spawnWave(1);
+
+  titleScreen.classList.remove('active');
+  modalScreen.classList.remove('active');
+  hud.classList.remove('hidden');
+  state = 'playing';
+}
+
+function showModal(title, desc, canResume) {
+  modalTitle.textContent = title;
+  modalDesc.textContent = desc;
+  resumeBtn.classList.toggle('hidden', !canResume);
+  modalScreen.classList.add('active');
+}
+
+startBtn.addEventListener('click', startNewGame);
+restartBtn.addEventListener('click', startNewGame);
+
+instructionsBtn.addEventListener('click', () => {
+  titleScreen.classList.remove('active');
+  instructionsScreen.classList.add('active');
+});
+
+instructionsBackBtn.addEventListener('click', () => {
+  instructionsScreen.classList.remove('active');
+  titleScreen.classList.add('active');
+});
+
+settingsBtn.addEventListener('click', () => {
+  titleScreen.classList.remove('active');
+  settingsScreen.classList.add('active');
+});
+
+settingsBackBtn.addEventListener('click', () => {
+  touchControls.classList.toggle('hidden', !settingTouch.checked);
+  settingsScreen.classList.remove('active');
+  titleScreen.classList.add('active');
+});
+
+exitBtn.addEventListener('click', () => {
+  titleScreen.classList.remove('active');
+  showModal('FAREWELL, BLADE DANCER', 'You have exited the Crimson Eclipse. Click Restart to return.', false);
+});
+resumeBtn.addEventListener('click', () => {
+  if (state === 'paused') {
+    modalScreen.classList.remove('active');
+    state = 'playing';
+  }
+});
+pauseBtn.addEventListener('click', () => {
+  if (state === 'playing') {
+    state = 'paused';
+    showModal('PAUSED', 'Take a breath, blade dancer.', true);
+  }
+});
+
+// Loading Screen Sequence
+function runLoadingSequence() {
+  const steps = [
+    { pct: 25, msg: 'Sharpening Twin Blades... 25%' },
+    { pct: 55, msg: 'Aligning Crimson Eclipse... 55%' },
+    { pct: 85, msg: 'Summoning Shadow Foes... 85%' },
+    { pct: 100, msg: 'Ready! 100%' },
+  ];
+  let idx = 0;
+  const timer = setInterval(() => {
+    const s = steps[idx];
+    loadingBar.style.width = `${s.pct}%`;
+    loadingStatus.textContent = s.msg;
+    idx++;
+    if (idx >= steps.length) {
+      clearInterval(timer);
+      setTimeout(() => {
+        loadingScreen.classList.remove('active');
+        titleScreen.classList.add('active');
+        state = 'title';
+      }, 280);
+    }
+  }, 240);
+}
+
+function updateHUD() {
+  hpBar.style.width = `${(player.hp / player.maxHp) * 100}%`;
+  hpText.textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+  mpBar.style.width = `${(player.mp / player.maxMp) * 100}%`;
+  mpText.textContent = `${Math.floor(player.mp)} / ${player.maxMp}`;
+  scoreText.textContent = String(score).padStart(6, '0');
+
+  if (combo > 1) {
+    comboBox.classList.remove('hidden');
+    comboCount.textContent = combo;
+  } else {
+    comboBox.classList.add('hidden');
+  }
+}
+
+function update(dt) {
+  totalTime += dt;
+
+  if (input.consumePress('pause')) {
+    if (state === 'playing') {
+      state = 'paused';
+      showModal('PAUSED', 'Take a breath, blade dancer.', true);
+    } else if (state === 'paused') {
+      modalScreen.classList.remove('active');
+      state = 'playing';
+    }
+  }
+
+  if (state !== 'playing') {
+    input.endFrame();
+    return;
+  }
+
+  const viewW = window.innerWidth;
+  const viewH = window.innerHeight;
+  const groundY = viewH - 96;
+
+  player.update(dt, input, groundY, world.width, vfx);
+  camera.update(dt, player.x, viewW);
+  vfx.update(dt);
+
+  if (comboTimer > 0) {
+    comboTimer -= dt;
+    if (comboTimer <= 0) combo = 0;
+  }
+
+  // Update enemies & combat collisions
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    e.update(dt, player, groundY);
+
+    // Player hitting enemy
+    if (player.activeHitbox && !player.hitTargets.has(e) && rectsOverlap(player.activeHitbox, e)) {
+      player.hitTargets.add(e);
+      const knockDir = e.x >= player.x ? 1 : -1;
+      const killed = e.takeDamage(player.activeHitbox.damage, knockDir, vfx);
+      camera.shake(7, 0.14);
+      combo += 1;
+      comboTimer = 2.4;
+      player.mp = Math.min(player.maxMp, player.mp + 6);
+
+      if (killed) {
+        score += e.score + combo * 15;
+        vfx.spawnSparks(e.x + e.w / 2, e.y + e.h / 2, e.color, 20);
+        enemies.splice(i, 1);
+        continue;
+      }
+    }
+
+    // Enemy hitting player
+    if (e.attackCooldown <= 0 && rectsOverlap(player, e)) {
+      const knockDir = player.x >= e.x ? 1 : -1;
+      if (player.takeDamage(e.damage, knockDir, vfx)) {
+        camera.shake(10, 0.2);
+        e.attackCooldown = 0.9;
+      }
+    }
+  }
+
+  // Check wave progression
+  if (enemies.length === 0) {
+    if (wave < 3) {
+      wave += 1;
+      player.hp = Math.min(player.maxHp, player.hp + 20);
+      spawnWave(wave);
+      vfx.spawnText(player.x + player.w / 2, player.y - 30, `WAVE ${wave}!`, '#ffd166');
+    } else {
+      state = 'victory';
+      showModal('ECLIPSE CONQUERED!', `Final Score: ${score}. You mastered the Twin Blades!`, false);
+    }
+  }
+
+  // Check Game Over
+  if (player.hp <= 0) {
+    state = 'gameover';
+    showModal('FALLEN IN BATTLE', `Final Score: ${score}. Rise again, blade dancer.`, false);
+  }
+
+  updateHUD();
+  input.endFrame();
+}
+
+function render() {
+  const viewW = window.innerWidth;
+  const viewH = window.innerHeight;
+  const groundY = world.draw(ctx, viewW, viewH, camera.x, totalTime);
+
+  if (state === 'playing' || state === 'paused' || state === 'gameover' || state === 'victory') {
+    const offset = camera.getOffset();
+    ctx.save();
+    ctx.translate(offset.x, offset.y);
+    for (const e of enemies) e.draw(ctx);
+    player.draw(ctx);
+    vfx.draw(ctx);
+    ctx.restore();
+  }
+}
+
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+runLoadingSequence();
+requestAnimationFrame(gameLoop);
