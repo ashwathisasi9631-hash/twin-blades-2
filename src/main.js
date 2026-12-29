@@ -107,16 +107,17 @@ function spawnWave(waveNum) {
     enemies.push(new Enemy(player.x + 800, groundY - 60, 'ronin'));
   } else if (waveNum === 2) {
     enemies.push(new Enemy(Math.max(100, player.x - 360), groundY - 60, 'ronin'));
-    enemies.push(new Enemy(player.x + 400, groundY - 60, 'stalker'));
+    enemies.push(new Enemy(player.x + 380, groundY - 160, 'wisp'));
     enemies.push(new Enemy(player.x + 560, groundY - 60, 'ronin'));
-    enemies.push(new Enemy(player.x + 740, groundY - 60, 'stalker'));
+    enemies.push(new Enemy(player.x + 720, groundY - 180, 'wisp'));
   } else {
     enemies.push(new Enemy(player.x + 460, groundY - 90, 'boss'));
     enemies.push(new Enemy(Math.max(100, player.x - 320), groundY - 60, 'stalker'));
   }
 
-  // Apply difficulty scaling
-  const mult = settingDifficulty.value === 'hard' ? 1.4 : 1.0;
+  // Apply difficulty scaling (Level 2 adds medium difficulty 1.2x)
+  const baseMult = settingDifficulty.value === 'hard' ? 1.4 : 1.0;
+  const mult = waveNum === 2 ? baseMult * 1.2 : baseMult;
   for (const e of enemies) {
     e.maxHp = Math.round(e.maxHp * mult);
     e.hp = e.maxHp;
@@ -124,7 +125,7 @@ function spawnWave(waveNum) {
   }
 
   waveText.textContent =
-    waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : waveNum === 2 ? 'LEVEL 2 · HAUNTED RUIN' : 'LEVEL 1 · FOREST';
+    waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : waveNum === 2 ? 'LEVEL 2 · ANCIENT TEMPLE' : 'LEVEL 1 · FOREST';
 }
 
 function startNewGame() {

@@ -76,7 +76,22 @@ export class World2D {
       const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
       for (let i = startIdx; i <= endIdx; i++) {
         const px = i * spacing - camX * 0.55;
+        // Magical light beam from broken temple roof
+        const beam = ctx.createLinearGradient(px + 20, 0, px + 70, groundY);
+        beam.addColorStop(0, 'rgba(56, 232, 255, 0)');
+        beam.addColorStop(0.5, 'rgba(56, 232, 255, 0.08)');
+        beam.addColorStop(1, 'rgba(56, 232, 255, 0.02)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(px + 25, 0);
+        ctx.lineTo(px + 65, 0);
+        ctx.lineTo(px + 95, groundY);
+        ctx.lineTo(px - 5, groundY);
+        ctx.closePath();
+        ctx.fill();
+
         // Broken gothic ruin pillars & arch
+        ctx.fillStyle = '#182438';
         ctx.fillRect(px, groundY - 160, 22, 160);
         ctx.fillRect(px + 90, groundY - 130, 22, 130);
         ctx.fillRect(px - 6, groundY - 166, 70, 12);

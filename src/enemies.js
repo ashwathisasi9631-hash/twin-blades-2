@@ -29,6 +29,17 @@ export class Enemy {
       this.color = '#ff4d6d';
       this.detectRange = 420;
       this.attackRange = 54;
+    } else if (type === 'wisp') {
+      this.w = 34;
+      this.h = 34;
+      this.maxHp = 50;
+      this.speed = 195;
+      this.damage = 12;
+      this.score = 180;
+      this.color = '#38e8ff';
+      this.detectRange = 460;
+      this.attackRange = 48;
+      this.flying = true;
     } else {
       this.w = 32;
       this.h = 46;
@@ -88,18 +99,36 @@ export class Enemy {
     } else if (dist <= this.detectRange) {
       this.state = 'chase';
       this.vx = this.dir * this.speed;
+    } else if (type === 'wisp') {
+      this.w = 34;
+      this.h = 34;
+      this.maxHp = 50;
+      this.speed = 195;
+      this.damage = 12;
+      this.score = 180;
+      this.color = '#38e8ff';
+      this.detectRange = 460;
+      this.attackRange = 48;
+      this.flying = true;
     } else {
       this.state = 'idle';
       this.vx *= 0.85;
     }
 
-    this.vy += 1500 * dt;
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
+    if (this.flying) {
+      const targetY = player.y - 18 + Math.sin(this.stateTimer * 4 + this.x * 0.02) * 16;
+      this.vy = (targetY - this.y) * 3.5;
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+    } else {
+      this.vy += 1500 * dt;
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
 
-    if (this.y + this.h >= groundY) {
-      this.y = groundY - this.h;
-      this.vy = 0;
+      if (this.y + this.h >= groundY) {
+        this.y = groundY - this.h;
+        this.vy = 0;
+      }
     }
     return false;
   }
