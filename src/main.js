@@ -38,6 +38,9 @@ const mpBar = document.getElementById('mp-bar');
 const mpText = document.getElementById('mp-text');
 const waveText = document.getElementById('wave-text');
 const scoreText = document.getElementById('score-text');
+const coinsText = document.getElementById('coins-text');
+const killsText = document.getElementById('kills-text');
+const weaponText = document.getElementById('weapon-text');
 const comboBox = document.getElementById('combo-box');
 const comboCount = document.getElementById('combo-count');
 
@@ -52,6 +55,7 @@ let collectibles = [];
 let state = 'loading'; // loading | title | playing | paused | gameover | victory
 let score = 0;
 let coins = 0;
+let kills = 0;
 let requiredCoins = 5;
 let combo = 0;
 let comboTimer = 0;
@@ -106,6 +110,8 @@ function spawnWave(waveNum) {
 
 function startNewGame() {
   score = 0;
+  coins = 0;
+  kills = 0;
   combo = 0;
   comboTimer = 0;
   wave = 1;
@@ -199,6 +205,9 @@ function updateHUD() {
   mpBar.style.width = `${(player.mp / player.maxMp) * 100}%`;
   mpText.textContent = `${Math.floor(player.mp)} / ${player.maxMp}`;
   scoreText.textContent = String(score).padStart(6, '0');
+  coinsText.textContent = `${coins} / ${requiredCoins}`;
+  killsText.textContent = kills;
+  weaponText.textContent = player.weapons[player.weaponIndex].name;
 
   if (combo > 1) {
     comboBox.classList.remove('hidden');
@@ -261,6 +270,7 @@ function update(dt) {
       player.mp = Math.min(player.maxMp, player.mp + (player.weaponIndex === 3 ? 12 : 6));
 
       if (killed) {
+        kills += 1;
         score += e.score + combo * 15;
       }
     }
