@@ -3,6 +3,7 @@ import { VFXManager } from './vfx.js';
 import { Player } from './player.js';
 import { World2D } from './world.js';
 import { Enemy } from './enemies.js';
+import { Collectible } from './collectibles.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -46,9 +47,12 @@ let camera = new Camera2D(world.width);
 let vfx = new VFXManager();
 let player = new Player(220, 200);
 let enemies = [];
+let collectibles = [];
 
 let state = 'loading'; // loading | title | playing | paused | gameover | victory
 let score = 0;
+let coins = 0;
+let requiredCoins = 5;
 let combo = 0;
 let comboTimer = 0;
 let wave = 1;
@@ -71,7 +75,19 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
 
 function spawnWave(waveNum) {
   enemies = [];
+  collectibles = [];
   const groundY = window.innerHeight - 96;
+  requiredCoins = waveNum * 5;
+
+  // Spawn coins, weapon pickups, and hidden relics
+  for (let c = 0; c < 4; c++) {
+    collectibles.push(new Collectible(360 + c * 190, groundY - 40 - (c % 2) * 55, 'coin'));
+  }
+  if (waveNum <= 3) {
+    collectibles.push(new Collectible(player.x + 320, groundY - 120, 'weapon', waveNum));
+  }
+  collectibles.push(new Collectible(world.width - 220, groundY - 110, 'relic'));
+
   if (waveNum === 1) {
     enemies.push(new Enemy(player.x + 420, groundY - 60, 'stalker'));
     enemies.push(new Enemy(player.x + 620, groundY - 60, 'stalker'));
@@ -260,8 +276,32 @@ function update(dt) {
     }
   }
 
-  // Check wave progression
-  if (enemies.length === 0) {
+  // Update collectibles (coins, weapon pickups, hidden relics)
+  for (let i = collectibles.length - 1; i >= 0; i--) {
+    const item = collectibles[i];
+    item.update(dt);
+    if (rectsOverlap(player, item)) {
+      if (item.kind === 'coin') {
+        coins += 1;
+        score += 50;
+        vfx.spawnText(item.x, item.y - 10, '+1 COIN', '#ffd166');
+      } else if (item.kind === 'weapon') {
+        player.unlockedWeapons[item.weaponIndex] = true;
+        player.weaponIndex = item.weaponIndex;
+        const wName = player.weapons[item.weaponIndex].name;
+        vfx.spawnText(item.x, item.y - 14, `UNLOCKED: ${wName}!`, '#38e8ff');
+      } else {
+        score += 500;
+        player.hp = Math.min(player.maxHp, player.hp + 30);
+        vfx.spawnText(item.x, item.y - 14, 'HIDDEN RELIC +500!', '#c084fc');
+      }
+      vfx.spawnSparks(item.x + item.w / 2, item.y + item.h / 2, '#ffd166', 10);
+      collectibles.splice(i, 1);
+    }
+  }
+
+  // Check wave progression (finish level OR collect required coins)
+  if (enemies.length === 0 || coins >= requiredCoins) {
     if (wave < 3) {
       wave += 1;
       player.hp = Math.min(player.maxHp, player.hp + 20);
@@ -292,6 +332,7 @@ function render() {
     const offset = camera.getOffset();
     ctx.save();
     ctx.translate(offset.x, offset.y);
+    for (const item of collectibles) item.draw(ctx);
     for (const e of enemies) e.draw(ctx);
     player.draw(ctx);
     vfx.draw(ctx);

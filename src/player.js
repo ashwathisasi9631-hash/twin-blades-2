@@ -43,6 +43,7 @@ export class Player {
 
     // Weapon collection: distinct twin blades with unique powers
     this.weaponIndex = 0;
+    this.unlockedWeapons = [true, false, false, false];
     this.weapons = [
       { name: 'Crimson Katanas', reach: 72, damage: 22, cooldown: 0.21, color: '#ff2a55', length: 26 },
       { name: 'Obsidian Daggers', reach: 54, damage: 15, cooldown: 0.11, color: '#38e8ff', length: 17 },
@@ -103,9 +104,15 @@ export class Player {
       this.vy += this.gravity * dt;
     }
 
-    // Weapon Change
+    // Weapon Change (cycles through unlocked weapons)
     if (input.consumePress('weapon')) {
-      this.weaponIndex = (this.weaponIndex + 1) % this.weapons.length;
+      for (let step = 1; step <= this.weapons.length; step++) {
+        const next = (this.weaponIndex + step) % this.weapons.length;
+        if (this.unlockedWeapons[next]) {
+          this.weaponIndex = next;
+          break;
+        }
+      }
       const w = this.weapons[this.weaponIndex];
       vfx.spawnSparks(this.x + this.w / 2, this.y + this.h / 2, w.color, 10);
       vfx.spawnText(this.x + this.w / 2, this.y - 18, w.name, w.color);
