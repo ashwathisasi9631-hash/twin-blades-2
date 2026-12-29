@@ -10,15 +10,15 @@ export class Enemy {
     this.dir = -1;
 
     if (type === 'boss') {
-      this.w = 58;
-      this.h = 84;
-      this.maxHp = 280;
-      this.speed = 135;
-      this.damage = 22;
+      this.w = 64;
+      this.h = 90;
+      this.maxHp = 320;
+      this.speed = 115;
+      this.damage = 10; // Large HP pool, but weaker strikes than the player
       this.score = 1200;
       this.color = '#ffd166';
-      this.detectRange = 520;
-      this.attackRange = 72;
+      this.detectRange = 540;
+      this.attackRange = 70;
     } else if (type === 'ronin') {
       this.w = 38;
       this.h = 58;
