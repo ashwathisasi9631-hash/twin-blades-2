@@ -27,6 +27,9 @@ export class InputManager {
         case 'KeyL':
         case 'KeyC':
           return 'special';
+        case 'KeyQ':
+        case 'KeyE':
+          return 'weapon';
         case 'KeyP':
         case 'Escape':
           return 'pause';

@@ -40,6 +40,13 @@ export class Player {
     this.animTime = 0;
     this.runCycle = 0;
     this.invulnTimer = 0;
+
+    // Weapon stances: 0 = Twin Katanas, 1 = Twin Daggers
+    this.weaponIndex = 0;
+    this.weapons = [
+      { name: 'Twin Katanas', reach: 72, damage: 22, cooldown: 0.22, color: '#ff2a55', length: 26 },
+      { name: 'Twin Daggers', reach: 54, damage: 15, cooldown: 0.12, color: '#38e8ff', length: 17 },
+    ];
   }
 
   update(dt, input, groundY, worldWidth, vfx) {
@@ -94,26 +101,35 @@ export class Player {
       this.vy += this.gravity * dt;
     }
 
+    // Weapon Change
+    if (input.consumePress('weapon')) {
+      this.weaponIndex = (this.weaponIndex + 1) % this.weapons.length;
+      const w = this.weapons[this.weaponIndex];
+      vfx.spawnSparks(this.x + this.w / 2, this.y + this.h / 2, w.color, 10);
+      vfx.spawnText(this.x + this.w / 2, this.y - 18, w.name, w.color);
+    }
+
     // Twin-Sword Combo Attack
     if (input.consumePress('attack') && this.attackCooldown <= 0) {
+      const w = this.weapons[this.weaponIndex];
       this.comboStep = (this.comboStep % 3) + 1;
       this.comboResetTimer = 0.65;
       this.attackTimer = this.attackDuration;
-      this.attackCooldown = 0.2;
+      this.attackCooldown = w.cooldown;
       this.hitTargets.clear();
 
       const cx = this.x + this.w / 2 + this.dir * 28;
       const cy = this.y + this.h * 0.45;
-      const reach = this.comboStep === 3 ? 88 : 70;
+      const reach = this.comboStep === 3 ? w.reach + 16 : w.reach;
       this.activeHitbox = {
         x: this.dir === 1 ? this.x + this.w * 0.4 : this.x + this.w * 0.6 - reach,
         y: this.y - 6,
         w: reach,
         h: this.h + 12,
-        damage: this.comboStep === 3 ? 34 : 20,
+        damage: this.comboStep === 3 ? w.damage + 12 : w.damage,
       };
 
-      const color = this.comboStep === 2 ? '#ffffff' : '#ff3366';
+      const color = this.comboStep === 2 ? '#ffffff' : w.color;
       vfx.spawnSlash(cx, cy, this.dir, this.comboStep === 3 ? 54 : 42, -1.15, 1.15, color);
       if (this.grounded) this.vx += this.dir * 85;
     }
@@ -271,7 +287,8 @@ export class Player {
     ctx.fillStyle = '#ff2a55';
     ctx.fillRect(3, -21, 4, 3);
 
-    // Two Swords (Black & Red glowing blades)
+    // Two Swords (uses active weapon length & color)
+    const activeWeapon = this.weapons[this.weaponIndex];
     const swing =
       this.state === 'attack'
         ? (1 - this.attackTimer / this.attackDuration) * 2.1 - 0.9
@@ -279,31 +296,31 @@ export class Player {
         ? -0.35
         : 0.1;
 
-    // Sword 1 (Main hand - Crimson edge)
+    // Sword 1 (Main hand)
     ctx.save();
     ctx.translate(6, -2);
     ctx.rotate(swing);
-    ctx.strokeStyle = '#ff2a55';
+    ctx.strokeStyle = activeWeapon.color;
     ctx.lineWidth = 3.2;
-    ctx.shadowColor = '#ff2a55';
+    ctx.shadowColor = activeWeapon.color;
     ctx.shadowBlur = 10;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(26, -14);
+    ctx.lineTo(activeWeapon.length, -14);
     ctx.stroke();
     ctx.restore();
 
-    // Sword 2 (Off-hand - Dark steel & crimson)
+    // Sword 2 (Off-hand)
     ctx.save();
     ctx.translate(-4, 2);
     ctx.rotate(-swing * 0.7 + 0.3);
     ctx.strokeStyle = '#e5e7eb';
     ctx.lineWidth = 2.8;
-    ctx.shadowColor = '#ff2a55';
+    ctx.shadowColor = activeWeapon.color;
     ctx.shadowBlur = 8;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(22, 12);
+    ctx.lineTo(activeWeapon.length - 4, 12);
     ctx.stroke();
     ctx.restore();
 
