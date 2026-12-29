@@ -226,7 +226,13 @@ function update(dt) {
   // Update enemies & combat collisions
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
-    e.update(dt, player, groundY);
+    const finishedDefeat = e.update(dt, player, groundY);
+    if (finishedDefeat) {
+      enemies.splice(i, 1);
+      continue;
+    }
+
+    if (e.state === 'defeated') continue;
 
     // Player hitting enemy
     if (player.activeHitbox && !player.hitTargets.has(e) && rectsOverlap(player.activeHitbox, e)) {
@@ -240,18 +246,16 @@ function update(dt) {
 
       if (killed) {
         score += e.score + combo * 15;
-        vfx.spawnSparks(e.x + e.w / 2, e.y + e.h / 2, e.color, 20);
-        enemies.splice(i, 1);
-        continue;
       }
     }
 
-    // Enemy hitting player
-    if (e.attackCooldown <= 0 && rectsOverlap(player, e)) {
+    // Enemy attack hitbox hitting player
+    const enemyHitbox = e.getAttackHitbox();
+    if (enemyHitbox && rectsOverlap(player, enemyHitbox)) {
+      e.hasStruck = true;
       const knockDir = player.x >= e.x ? 1 : -1;
       if (player.takeDamage(e.damage, knockDir, vfx)) {
         camera.shake(10, 0.2);
-        e.attackCooldown = 0.9;
       }
     }
   }
