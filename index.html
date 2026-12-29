@@ -65,6 +65,14 @@
         <h2 class="modal-title">SETTINGS</h2>
         <div class="settings-list">
           <label class="setting-row">
+            <span>Sound Effects</span>
+            <input type="checkbox" id="setting-sound" checked />
+          </label>
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input type="range" id="setting-volume" min="0" max="100" value="70" />
+          </label>
+          <label class="setting-row">
             <span>Screen Shake</span>
             <input type="checkbox" id="setting-shake" checked />
           </label>
@@ -146,6 +154,7 @@
         <div class="modal-actions">
           <button id="resume-btn" class="btn-primary">RESUME</button>
           <button id="restart-btn" class="btn-secondary">RESTART</button>
+          <button id="menu-btn" class="btn-ghost">RETURN TO MENU</button>
         </div>
       </div>
     </div>

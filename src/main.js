@@ -138,6 +138,9 @@ const modalTitle = document.getElementById('modal-title');
 const modalDesc = document.getElementById('modal-desc');
 const resumeBtn = document.getElementById('resume-btn');
 const restartBtn = document.getElementById('restart-btn');
+const menuBtn = document.getElementById('menu-btn');
+const settingSound = document.getElementById('setting-sound');
+const settingVolume = document.getElementById('setting-volume');
 const startBtn = document.getElementById('start-btn');
 const instructionsBtn = document.getElementById('instructions-btn');
 const settingsBtn = document.getElementById('settings-btn');
@@ -893,6 +896,14 @@ exitBtn.addEventListener('click', () => {
     })
     .join('');
 });
+menuBtn.addEventListener('click', () => {
+  modalScreen.classList.remove('active');
+  hud.classList.add('hidden');
+  bossHud.classList.add('hidden');
+  titleScreen.classList.add('active');
+  state = 'title';
+});
+
 resumeBtn.addEventListener('click', () => {
   if (state === 'paused') {
     modalScreen.classList.remove('active');
