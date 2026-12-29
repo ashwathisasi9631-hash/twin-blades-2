@@ -11,14 +11,20 @@ export class World2D {
     }));
   }
 
-  draw(ctx, viewW, viewH, camX, time) {
+  draw(ctx, viewW, viewH, camX, time, level = 1) {
     const groundY = viewH - 96;
 
-    // Sky gradient
+    // Sky gradient (Level 1: Crimson Forest | Level 2: Haunted Ruin | Level 3: Eclipse Spire)
     const sky = ctx.createLinearGradient(0, 0, 0, viewH);
-    sky.addColorStop(0, '#090717');
-    sky.addColorStop(0.55, '#191036');
-    sky.addColorStop(1, '#2b123f');
+    if (level === 2) {
+      sky.addColorStop(0, '#070b18');
+      sky.addColorStop(0.55, '#102033');
+      sky.addColorStop(1, '#1b1638');
+    } else {
+      sky.addColorStop(0, '#090717');
+      sky.addColorStop(0.55, '#191036');
+      sky.addColorStop(1, '#2b123f');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, viewW, viewH);
 
@@ -62,21 +68,42 @@ export class World2D {
     ctx.closePath();
     ctx.fill();
 
-    // Midground forest trees & ancient silhouettes (parallax 0.55)
-    ctx.fillStyle = '#13221d';
-    const spacing = 300;
-    const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
-    const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
-    for (let i = startIdx; i <= endIdx; i++) {
-      const px = i * spacing - camX * 0.55;
-      // Tree trunk
-      ctx.fillRect(px + 24, groundY - 170, 22, 170);
-      // Layered canopy
-      ctx.beginPath();
-      ctx.arc(px + 35, groundY - 175, 58, 0, Math.PI * 2);
-      ctx.arc(px + 5, groundY - 145, 42, 0, Math.PI * 2);
-      ctx.arc(px + 65, groundY - 145, 42, 0, Math.PI * 2);
-      ctx.fill();
+    // Midground: Level 1 Forest vs Level 2 Haunted Ruin
+    if (level === 2) {
+      ctx.fillStyle = '#182438';
+      const spacing = 320;
+      const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
+      const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
+      for (let i = startIdx; i <= endIdx; i++) {
+        const px = i * spacing - camX * 0.55;
+        // Broken gothic ruin pillars & arch
+        ctx.fillRect(px, groundY - 160, 22, 160);
+        ctx.fillRect(px + 90, groundY - 130, 22, 130);
+        ctx.fillRect(px - 6, groundY - 166, 70, 12);
+        // Ghostly wisp
+        const wy = groundY - 100 + Math.sin(time * 2.5 + i) * 14;
+        ctx.fillStyle = 'rgba(56, 232, 255, 0.35)';
+        ctx.beginPath();
+        ctx.arc(px + 55, wy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#182438';
+      }
+    } else {
+      ctx.fillStyle = '#13221d';
+      const spacing = 300;
+      const startIdx = Math.floor((camX * 0.55) / spacing) - 1;
+      const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
+      for (let i = startIdx; i <= endIdx; i++) {
+        const px = i * spacing - camX * 0.55;
+        // Tree trunk
+        ctx.fillRect(px + 24, groundY - 170, 22, 170);
+        // Layered canopy
+        ctx.beginPath();
+        ctx.arc(px + 35, groundY - 175, 58, 0, Math.PI * 2);
+        ctx.arc(px + 5, groundY - 145, 42, 0, Math.PI * 2);
+        ctx.arc(px + 65, groundY - 145, 42, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Ground platform

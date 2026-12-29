@@ -51,6 +51,7 @@ let vfx = new VFXManager();
 let player = new Player(220, 200);
 let enemies = [];
 let collectibles = [];
+let obstacles = [];
 
 let state = 'loading'; // loading | title | playing | paused | gameover | victory
 let score = 0;
@@ -80,8 +81,16 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
 function spawnWave(waveNum) {
   enemies = [];
   collectibles = [];
+  obstacles = [];
   const groundY = window.innerHeight - 96;
   requiredCoins = waveNum * 5;
+
+  if (waveNum === 2) {
+    // Haunted Ruin obstacles (cursed stone spikes to jump over)
+    obstacles.push({ x: 520, y: groundY - 34, w: 36, h: 34 });
+    obstacles.push({ x: 960, y: groundY - 42, w: 40, h: 42 });
+    obstacles.push({ x: 1420, y: groundY - 34, w: 36, h: 34 });
+  }
 
   // Spawn coins, weapon pickups, and hidden relics
   for (let c = 0; c < 4; c++) {
@@ -114,7 +123,8 @@ function spawnWave(waveNum) {
     e.damage = Math.round(e.damage * mult);
   }
 
-  waveText.textContent = waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : `LEVEL ${waveNum} · FOREST`;
+  waveText.textContent =
+    waveNum === 3 ? 'FINAL · ECLIPSE WARDEN' : waveNum === 2 ? 'LEVEL 2 · HAUNTED RUIN' : 'LEVEL 1 · FOREST';
 }
 
 function startNewGame() {
@@ -295,6 +305,16 @@ function update(dt) {
     }
   }
 
+  // Obstacle collisions (Haunted Ruin spikes)
+  for (const obs of obstacles) {
+    if (rectsOverlap(player, obs)) {
+      const knockDir = player.x < obs.x ? -1 : 1;
+      if (player.takeDamage(10, knockDir, vfx)) {
+        camera.shake(6, 0.14);
+      }
+    }
+  }
+
   // Update collectibles (coins, weapon pickups, hidden relics)
   for (let i = collectibles.length - 1; i >= 0; i--) {
     const item = collectibles[i];
@@ -348,12 +368,24 @@ function update(dt) {
 function render() {
   const viewW = window.innerWidth;
   const viewH = window.innerHeight;
-  const groundY = world.draw(ctx, viewW, viewH, camera.x, totalTime);
+  const groundY = world.draw(ctx, viewW, viewH, camera.x, totalTime, wave);
 
   if (state === 'playing' || state === 'paused' || state === 'gameover' || state === 'victory') {
     const offset = camera.getOffset();
     ctx.save();
     ctx.translate(offset.x, offset.y);
+    for (const obs of obstacles) {
+      ctx.fillStyle = '#1f2937';
+      ctx.strokeStyle = '#38e8ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(obs.x, obs.y + obs.h);
+      ctx.lineTo(obs.x + obs.w / 2, obs.y);
+      ctx.lineTo(obs.x + obs.w, obs.y + obs.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     for (const item of collectibles) item.draw(ctx);
     for (const e of enemies) e.draw(ctx);
     player.draw(ctx);
