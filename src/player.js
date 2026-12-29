@@ -1,11 +1,11 @@
-// 2D Anime Twin-Blades Player Controller
+// 2D Anime Female Twin-Swords Controller (Black & Red Dress Code + Smooth Animations)
 
 export class Player {
   constructor(x, y) {
     this.x = x;
     this.y = y;
     this.w = 34;
-    this.h = 56;
+    this.h = 58;
     this.vx = 0;
     this.vy = 0;
     this.dir = 1;
@@ -15,14 +15,15 @@ export class Player {
     this.maxMp = 100;
     this.mp = 100;
 
-    this.speed = 340;
-    this.jumpForce = -620;
+    this.speed = 350;
+    this.jumpForce = -630;
     this.gravity = 1650;
     this.grounded = false;
     this.jumpsLeft = 2;
 
     // Combat state
     this.attackTimer = 0;
+    this.attackDuration = 0.18;
     this.attackCooldown = 0;
     this.comboStep = 0;
     this.comboResetTimer = 0;
@@ -34,9 +35,11 @@ export class Player {
     this.dashCooldown = 0;
     this.afterimageTimer = 0;
 
-    // Invulnerability
-    this.invulnTimer = 0;
+    // Animation state
+    this.state = 'idle'; // idle | run | jump | attack
     this.animTime = 0;
+    this.runCycle = 0;
+    this.invulnTimer = 0;
   }
 
   update(dt, input, groundY, worldWidth, vfx) {
@@ -58,53 +61,50 @@ export class Player {
       this.invulnTimer = Math.max(this.invulnTimer, 0.2);
       this.vx = this.dir * 820;
       this.vy = 0;
-      vfx.spawnSparks(this.x + this.w / 2, this.y + this.h / 2, '#38e8ff', 8);
+      vfx.spawnSparks(this.x + this.w / 2, this.y + this.h / 2, '#ff3366', 10);
     }
 
     if (this.dashTimer > 0) {
       this.dashTimer -= dt;
       this.afterimageTimer -= dt;
       if (this.afterimageTimer <= 0) {
-        this.afterimageTimer = 0.035;
-        vfx.spawnAfterimage(this.x, this.y, this.w, this.h, this.dir);
+        this.afterimageTimer = 0.032;
+        vfx.spawnAfterimage(this.x, this.y, this.w, this.h, this.dir, 'rgba(255, 51, 102, 0.45)');
       }
     } else {
-      // Horizontal movement
+      // Smooth horizontal movement
       let move = 0;
       if (input.isDown('left')) move -= 1;
       if (input.isDown('right')) move += 1;
 
-      if (move !== 0) {
-        this.dir = move;
-        this.vx = move * this.speed;
-      } else {
-        this.vx *= Math.pow(0.001, dt);
-        if (Math.abs(this.vx) < 8) this.vx = 0;
-      }
+      const targetVx = move * this.speed;
+      const accel = this.grounded ? 18 : 12;
+      this.vx += (targetVx - this.vx) * Math.min(1, dt * accel);
+      if (move !== 0) this.dir = move;
+      if (Math.abs(this.vx) < 4 && move === 0) this.vx = 0;
 
       // Jump & Double Jump
       if (input.consumePress('jump') && this.jumpsLeft > 0) {
         this.vy = this.jumpForce;
         this.grounded = false;
         this.jumpsLeft -= 1;
-        vfx.spawnSparks(this.x + this.w / 2, this.y + this.h, '#ffffff', 6);
+        vfx.spawnSparks(this.x + this.w / 2, this.y + this.h, '#ff6b8b', 7);
       }
 
-      // Gravity
       this.vy += this.gravity * dt;
     }
 
-    // Twin-Blade Combo Attack
+    // Twin-Sword Combo Attack
     if (input.consumePress('attack') && this.attackCooldown <= 0) {
       this.comboStep = (this.comboStep % 3) + 1;
       this.comboResetTimer = 0.65;
-      this.attackTimer = 0.16;
+      this.attackTimer = this.attackDuration;
       this.attackCooldown = 0.2;
       this.hitTargets.clear();
 
       const cx = this.x + this.w / 2 + this.dir * 28;
       const cy = this.y + this.h * 0.45;
-      const reach = this.comboStep === 3 ? 86 : 68;
+      const reach = this.comboStep === 3 ? 88 : 70;
       this.activeHitbox = {
         x: this.dir === 1 ? this.x + this.w * 0.4 : this.x + this.w * 0.6 - reach,
         y: this.y - 6,
@@ -113,9 +113,9 @@ export class Player {
         damage: this.comboStep === 3 ? 34 : 20,
       };
 
-      const color = this.comboStep === 2 ? '#38e8ff' : '#ff3366';
-      vfx.spawnSlash(cx, cy, this.dir, this.comboStep === 3 ? 52 : 40, -1.1, 1.1, color);
-      if (this.grounded) this.vx += this.dir * 90;
+      const color = this.comboStep === 2 ? '#ffffff' : '#ff3366';
+      vfx.spawnSlash(cx, cy, this.dir, this.comboStep === 3 ? 54 : 42, -1.15, 1.15, color);
+      if (this.grounded) this.vx += this.dir * 85;
     }
 
     // Special: Astral Tempest
@@ -133,26 +133,21 @@ export class Player {
       };
       const cx = this.x + this.w / 2;
       const cy = this.y + this.h / 2;
-      vfx.spawnSlash(cx, cy, 1, 78, 0, Math.PI * 2, '#38e8ff');
-      vfx.spawnSlash(cx, cy, -1, 64, 0, Math.PI * 2, '#ff3366');
-      vfx.spawnSparks(cx, cy, '#38e8ff', 22);
+      vfx.spawnSlash(cx, cy, 1, 80, 0, Math.PI * 2, '#ff3366');
+      vfx.spawnSlash(cx, cy, -1, 64, 0, Math.PI * 2, '#ffffff');
+      vfx.spawnSparks(cx, cy, '#ff3366', 24);
     }
 
     if (this.attackTimer > 0) {
       this.attackTimer -= dt;
-      if (this.attackTimer <= 0) {
-        this.activeHitbox = null;
-      }
+      if (this.attackTimer <= 0) this.activeHitbox = null;
     }
 
     // Integrate position
     this.x += this.vx * dt;
     this.y += this.vy * dt;
-
-    // World bounds
     this.x = Math.max(12, Math.min(worldWidth - this.w - 12, this.x));
 
-    // Ground collision
     if (this.y + this.h >= groundY) {
       this.y = groundY - this.h;
       this.vy = 0;
@@ -160,6 +155,18 @@ export class Player {
       this.jumpsLeft = 2;
     } else {
       this.grounded = false;
+    }
+
+    // Determine animation state
+    if (this.attackTimer > 0) {
+      this.state = 'attack';
+    } else if (!this.grounded) {
+      this.state = 'jump';
+    } else if (Math.abs(this.vx) > 25) {
+      this.state = 'run';
+      this.runCycle += dt * 14;
+    } else {
+      this.state = 'idle';
     }
   }
 
@@ -185,65 +192,118 @@ export class Player {
     ctx.translate(cx, cy);
     ctx.scale(this.dir, 1);
 
-    // Flowing crimson anime scarf
-    const wave = Math.sin(this.animTime * 12) * 5;
-    ctx.fillStyle = '#ff3366';
+    // Smooth pose parameters
+    const idleBob = this.state === 'idle' ? Math.sin(this.animTime * 4) * 1.8 : 0;
+    const runBob = this.state === 'run' ? Math.abs(Math.sin(this.runCycle)) * -3.5 : 0;
+    const lean = this.state === 'run' ? 0.16 : this.state === 'attack' ? 0.22 : 0;
+    const legSwing = this.state === 'run' ? Math.sin(this.runCycle) * 8 : this.state === 'jump' ? 5 : 0;
+
+    ctx.translate(0, idleBob + runBob);
+    ctx.rotate(lean);
+
+    // Flowing long dark hair (behind)
+    const hairWave = Math.sin(this.animTime * 9) * (this.state === 'run' ? 6 : 2.5);
+    ctx.fillStyle = '#110b1c';
     ctx.beginPath();
-    ctx.moveTo(-6, -12);
-    ctx.quadraticCurveTo(-24, -14 + wave, -36, -2 + wave * 0.6);
-    ctx.quadraticCurveTo(-20, 4 + wave * 0.4, -6, -4);
+    ctx.moveTo(-4, -24);
+    ctx.quadraticCurveTo(-20, -14 + hairWave, -24, 6 + hairWave * 0.6);
+    ctx.quadraticCurveTo(-12, 4, -4, -12);
     ctx.closePath();
     ctx.fill();
 
-    // Body / Cloak
-    ctx.fillStyle = '#1b1738';
-    ctx.beginPath();
-    ctx.roundRect(-13, -12, 26, 32, 6);
-    ctx.fill();
+    // Crimson hair ribbon
+    ctx.fillStyle = '#ff2a55';
+    ctx.fillRect(-10, -24, 6, 4);
 
-    // Trim
-    ctx.strokeStyle = '#38e8ff';
+    // Legs (black thigh-high boots)
+    ctx.strokeStyle = '#0d0914';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-4, 12);
+    ctx.lineTo(-4 - legSwing, 27);
+    ctx.moveTo(4, 12);
+    ctx.lineTo(4 + legSwing, 27);
+    ctx.stroke();
+
+    // Red-trimmed battle skirt (black & red dress code)
+    ctx.fillStyle = '#120c1c';
+    ctx.beginPath();
+    ctx.moveTo(-9, 2);
+    ctx.lineTo(9, 2);
+    ctx.lineTo(14 + (this.state === 'run' ? 4 : 0), 17);
+    ctx.lineTo(-14 - (this.state === 'run' ? 4 : 0), 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ff2a55';
     ctx.lineWidth = 2;
-    ctx.strokeRect(-11, -10, 22, 28);
+    ctx.stroke();
+
+    // Fitted black bodice with crimson corset trim
+    ctx.fillStyle = '#140e20';
+    ctx.beginPath();
+    ctx.roundRect(-9, -12, 18, 16, 4);
+    ctx.fill();
+    ctx.fillStyle = '#ff2a55';
+    ctx.fillRect(-2, -10, 4, 12);
+
+    // Flowing crimson scarf
+    const scarfWave = Math.sin(this.animTime * 11) * 5;
+    ctx.fillStyle = '#ff2a55';
+    ctx.beginPath();
+    ctx.moveTo(-5, -12);
+    ctx.quadraticCurveTo(-22, -14 + scarfWave, -34, -3 + scarfWave * 0.6);
+    ctx.quadraticCurveTo(-18, 2 + scarfWave * 0.3, -5, -6);
+    ctx.closePath();
+    ctx.fill();
 
     // Head
     ctx.fillStyle = '#ffe5d9';
     ctx.beginPath();
-    ctx.arc(0, -20, 10, 0, Math.PI * 2);
+    ctx.arc(0, -20, 9.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Anime Hair & Headband
-    ctx.fillStyle = '#120e24';
+    // Hair bangs & crimson eye
+    ctx.fillStyle = '#110b1c';
     ctx.beginPath();
-    ctx.arc(0, -23, 11, Math.PI, Math.PI * 2);
+    ctx.arc(0, -23, 10, Math.PI, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#ff3366';
-    ctx.fillRect(-10, -24, 20, 4);
-
-    // Glowing Eye
-    ctx.fillStyle = '#38e8ff';
+    ctx.fillStyle = '#ff2a55';
     ctx.fillRect(3, -21, 4, 3);
 
-    // Twin Blades (Crimson + Cyan)
-    const swingOffset = this.attackTimer > 0 ? 0.9 : 0;
+    // Two Swords (Black & Red glowing blades)
+    const swing =
+      this.state === 'attack'
+        ? (1 - this.attackTimer / this.attackDuration) * 2.1 - 0.9
+        : this.state === 'run'
+        ? -0.35
+        : 0.1;
+
+    // Sword 1 (Main hand - Crimson edge)
     ctx.save();
-    ctx.rotate(swingOffset);
-    // Blade 1 (Crimson)
-    ctx.strokeStyle = '#ff3366';
-    ctx.lineWidth = 3.5;
-    ctx.shadowColor = '#ff3366';
+    ctx.translate(6, -2);
+    ctx.rotate(swing);
+    ctx.strokeStyle = '#ff2a55';
+    ctx.lineWidth = 3.2;
+    ctx.shadowColor = '#ff2a55';
     ctx.shadowBlur = 10;
     ctx.beginPath();
-    ctx.moveTo(6, 2);
-    ctx.lineTo(28, -12);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(26, -14);
     ctx.stroke();
+    ctx.restore();
 
-    // Blade 2 (Cyan)
-    ctx.strokeStyle = '#38e8ff';
-    ctx.shadowColor = '#38e8ff';
+    // Sword 2 (Off-hand - Dark steel & crimson)
+    ctx.save();
+    ctx.translate(-4, 2);
+    ctx.rotate(-swing * 0.7 + 0.3);
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 2.8;
+    ctx.shadowColor = '#ff2a55';
+    ctx.shadowBlur = 8;
     ctx.beginPath();
-    ctx.moveTo(2, 8);
-    ctx.lineTo(24, 14);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(22, 12);
     ctx.stroke();
     ctx.restore();
 
